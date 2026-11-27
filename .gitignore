@@ -1,0 +1,4 @@
+__pycache__/
+.venv/
+*.safetensors
+/01_paper/GatedAttention_arXiv2505.06708.pdf
