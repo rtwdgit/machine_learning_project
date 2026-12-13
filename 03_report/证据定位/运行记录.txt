@@ -1,0 +1,96 @@
+2026-12-13  证据定位推理
+入口  02_code/2.2_运行证据定位.py
+环境  Python 3.10.22 / torch 2.14.1 CPU / tokenizers 0.23.3 / NumPy 2.2.6
+处理器  Intel Core i5-12500H，8 个计算线程，FP32，每批同题的 3 种顺序
+模型版本  QwQZh/gated_attention @ aad415c45ec6b4fa727ef3ff3f4e9f62f958d49b
+
+标准输出
+
+每模型 180 次输入，长度 236～429，合计 67020 词元
+baseline  第 1/28 层  累计 40.7 秒
+baseline  第 2/28 层  累计 87.0 秒
+baseline  第 3/28 层  累计 119.5 秒
+baseline  第 4/28 层  累计 151.9 秒
+baseline  第 5/28 层  累计 183.4 秒
+baseline  第 6/28 层  累计 217.9 秒
+baseline  第 7/28 层  累计 254.4 秒
+baseline  第 8/28 层  累计 286.3 秒
+baseline  第 9/28 层  累计 318.1 秒
+baseline  第 10/28 层  累计 351.6 秒
+baseline  第 11/28 层  累计 388.1 秒
+baseline  第 12/28 层  累计 424.0 秒
+baseline  第 13/28 层  累计 459.6 秒
+baseline  第 14/28 层  累计 505.3 秒
+baseline  第 15/28 层  累计 540.4 秒
+baseline  第 16/28 层  累计 578.6 秒
+baseline  第 17/28 层  累计 620.4 秒
+baseline  第 18/28 层  累计 660.1 秒
+baseline  第 19/28 层  累计 695.5 秒
+baseline  第 20/28 层  累计 727.5 秒
+baseline  第 21/28 层  累计 760.6 秒
+baseline  第 22/28 层  累计 792.3 秒
+baseline  第 23/28 层  累计 825.0 秒
+baseline  第 24/28 层  累计 857.8 秒
+baseline  第 25/28 层  累计 890.5 秒
+baseline  第 26/28 层  累计 923.0 秒
+baseline  第 27/28 层  累计 955.3 秒
+baseline  第 28/28 层  累计 986.6 秒
+baseline 已保存 540 条候选记录，用时 986.7 秒
+gate_headwise  第 1/28 层  累计 32.5 秒
+gate_headwise  第 2/28 层  累计 66.6 秒
+gate_headwise  第 3/28 层  累计 98.9 秒
+gate_headwise  第 4/28 层  累计 133.7 秒
+gate_headwise  第 5/28 层  累计 169.6 秒
+gate_headwise  第 6/28 层  累计 202.1 秒
+gate_headwise  第 7/28 层  累计 232.9 秒
+gate_headwise  第 8/28 层  累计 264.6 秒
+gate_headwise  第 9/28 层  累计 295.7 秒
+gate_headwise  第 10/28 层  累计 327.8 秒
+gate_headwise  第 11/28 层  累计 358.9 秒
+gate_headwise  第 12/28 层  累计 390.2 秒
+gate_headwise  第 13/28 层  累计 421.1 秒
+gate_headwise  第 14/28 层  累计 452.6 秒
+gate_headwise  第 15/28 层  累计 484.3 秒
+gate_headwise  第 16/28 层  累计 517.5 秒
+gate_headwise  第 17/28 层  累计 547.8 秒
+gate_headwise  第 18/28 层  累计 580.0 秒
+gate_headwise  第 19/28 层  累计 612.3 秒
+gate_headwise  第 20/28 层  累计 643.7 秒
+gate_headwise  第 21/28 层  累计 677.4 秒
+gate_headwise  第 22/28 层  累计 710.8 秒
+gate_headwise  第 23/28 层  累计 743.2 秒
+gate_headwise  第 24/28 层  累计 774.8 秒
+gate_headwise  第 25/28 层  累计 807.5 秒
+gate_headwise  第 26/28 层  累计 839.1 秒
+gate_headwise  第 27/28 层  累计 870.5 秒
+gate_headwise  第 28/28 层  累计 903.8 秒
+gate_headwise 已保存 540 条候选记录，用时 903.9 秒
+gate_elementwise  第 1/28 层  累计 32.3 秒
+gate_elementwise  第 2/28 层  累计 65.7 秒
+gate_elementwise  第 3/28 层  累计 97.4 秒
+gate_elementwise  第 4/28 层  累计 129.9 秒
+gate_elementwise  第 5/28 层  累计 162.1 秒
+gate_elementwise  第 6/28 层  累计 194.8 秒
+gate_elementwise  第 7/28 层  累计 226.0 秒
+gate_elementwise  第 8/28 层  累计 257.4 秒
+gate_elementwise  第 9/28 层  累计 289.6 秒
+gate_elementwise  第 10/28 层  累计 320.9 秒
+gate_elementwise  第 11/28 层  累计 352.6 秒
+gate_elementwise  第 12/28 层  累计 382.9 秒
+gate_elementwise  第 13/28 层  累计 413.3 秒
+gate_elementwise  第 14/28 层  累计 445.5 秒
+gate_elementwise  第 15/28 层  累计 477.3 秒
+gate_elementwise  第 16/28 层  累计 508.6 秒
+gate_elementwise  第 17/28 层  累计 540.6 秒
+gate_elementwise  第 18/28 层  累计 571.8 秒
+gate_elementwise  第 19/28 层  累计 602.9 秒
+gate_elementwise  第 20/28 层  累计 635.2 秒
+gate_elementwise  第 21/28 层  累计 666.9 秒
+gate_elementwise  第 22/28 层  累计 699.1 秒
+gate_elementwise  第 23/28 层  累计 730.1 秒
+gate_elementwise  第 24/28 层  累计 762.7 秒
+gate_elementwise  第 25/28 层  累计 793.7 秒
+gate_elementwise  第 26/28 层  累计 825.8 秒
+gate_elementwise  第 27/28 层  累计 857.8 秒
+gate_elementwise  第 28/28 层  累计 888.1 秒
+gate_elementwise 已保存 540 条候选记录，用时 888.2 秒

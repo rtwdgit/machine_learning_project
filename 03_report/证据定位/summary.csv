@@ -1,0 +1,4 @@
+﻿model,questions,trials,sink,hit,accuracy,all_correct,changed,gold1_hits,chosen_pos1,gold2_hits,chosen_pos2,gold3_hits,chosen_pos3,chosen_A,chosen_B,chosen_C
+baseline,60,180,0.452170689848976,111,0.6166666666666667,11,49,53,95,21,30,37,55,60,80,40
+gate_headwise,60,180,0.06436733156433402,121,0.6722222222222223,16,44,56,90,24,35,41,55,71,73,36
+gate_elementwise,60,180,0.02472129813242992,121,0.6722222222222223,19,41,46,70,27,39,48,71,82,62,36

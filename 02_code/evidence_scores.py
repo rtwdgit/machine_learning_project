@@ -190,7 +190,7 @@ def paired_rows(by_model, repetitions, seed):
         lo, hi = np.quantile(boot, [0.025, 0.975])
         rows.append(dict(model=left[0], metric=left[1], versus_model=right[0], versus_metric=right[1],
                          questions=len(delta), articles=len(titles), delta_pp=100*delta.mean(),
-                         low_pp=100*lo, high_pp=100*hi, better=int(sum(delta > 0)),
+                         low_pp=100*lo, high_pp=100*hi, higher=int(sum(delta > 0)),
                          equal=int(sum(delta == 0)), lower=int(sum(delta < 0))))
 
     for model in by_model:

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>三段证据定位 · 逐题核查</title>
+<style>
+:root{--ink:#172e46;--soft:#526881;--rule:#d4dfe3;--green:#07695c;--paper:#fff;--wash:#f1f5f6;--orange:#a54216}
+*{box-sizing:border-box}
+body{background:var(--wash);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);margin:0}
+header{background:#173047;color:white}
+nav,main{max-width:1230px;margin:auto;padding:0 24px}
+nav, .row{display:flex;align-items:center;gap:12px}
+nav{height:67px;justify-content:space-between}
+h1{font-size:20px;margin:0;font-weight:600;letter-spacing:.06em}
+nav span{font-size:13px;opacity:.8}
+main{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:18px;padding-top:20px;padding-bottom:50px}
+button, select{font:inherit;cursor:pointer;background:white;border:1px solid #bcccd4;border-radius:7px;padding:6px 11px;color:var(--ink)}
+button:hover,select:hover{border-color:var(--green)}
+button:focus-visible,select:focus-visible{outline:3px solid #e8a845;outline-offset:2px}
+button.active{background:var(--ink);color:white;border-color:var(--ink)}
+#toolbar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#sample{min-width:0;width:min(480px,100%);flex:1}
+#filter{margin-left:auto}
+#total, small, .sub{font-size:13px;color:var(--soft)}
+#total{white-space:nowrap}
+.panel,article{background:white;border-radius:12px;border:1px solid var(--rule);padding:18px 21px}
+.panel{margin-bottom:14px}
+article{margin-bottom:12px;border-left:4px solid #bfccd4}
+article.gold{border-left-color:var(--green)}
+article.wrong{border-left-color:var(--orange)}
+#cite{color:var(--green);font-weight:600}
+h2{margin:6px 0 12px;line-height:1.4;overflow-wrap:anywhere}
+h3{font-size:15px;margin:0 0 10px}
+p{margin:12px 0 2px}
+article p{font:17px/1.55 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+mark{background:#ffe299;color:inherit;border-radius:2px}
+.score{margin-left:auto;font-family:Consolas,monospace;font-size:15px}
+.tag{display:inline-block;border-radius:5px;font-size:12px;padding:2px 7px;background:#def3ed;color:var(--green);font-weight:bold}
+.error{background:#fbe9df;color:var(--orange)}
+.code{font:12px Consolas,monospace;overflow-wrap:anywhere}
+.letter{font-weight:700;background:#e9eff2;border-radius:5px;padding:3px 9px}
+aside{align-self:start;position:sticky;top:14px}
+aside select{display:block;width:100%;margin:5px 0 14px}
+label{font-weight:600;font-size:14px}
+aside .row{gap:5px}
+aside .row button{flex:1;padding:6px 3px;font-size:14px}
+table{font-size:13px;text-align:center;width:100%;border-collapse:separate;border-spacing:3px}
+td,th{padding:6px 0;font-weight:500}
+td{border-radius:5px;font-family:Consolas,monospace}
+th:first-child{text-align:left;white-space:nowrap}
+td.ok{background:#d9efe9;color:#025a4d}
+td.no{background:#f9e9df;color:#92390b}
+tr.focus th{font-weight:700}
+td.focus{outline:2px solid #253d55}
+#notes{min-height:44px}
+#answer{background:#f5f8f8;border-radius:7px;padding:8px 12px;font-size:14px}
+footer{font-size:12px;color:var(--soft);padding:0 5px}
+@media(max-width:860px){main{display:flex;flex-direction:column;gap:8px;padding:14px}nav{padding:10px 15px}nav span{display:none}aside{position:static;order:1;width:100%}section{order:2;width:100%}#toolbar{width:100%}#sample{order:-1;flex-basis:100%;width:100%}.panel,article{padding:14px}article .row{gap:6px;flex-wrap:wrap}h2{font-size:20px}#filter{max-width:65%}}
+</style>
+<header><nav><h1>三段证据定位 · 逐题核查</h1><span>SQuAD 1.1　/　门控注意力实验</span></nav></header>
+<main>
+<div id="toolbar">
+<button id="prev" aria-label="上一题">←</button>
+<select id="sample" aria-label="选择题目"></select>
+<button id="next" aria-label="下一题">→</button>
+<span id="total"></span>
+<select id="filter" aria-label="筛选题目">
+<option value="all">全部题目</option>
+<option value="change">当前模型换序改选</option>
+<option value="miss">当前模型三次都错</option>
+<option value="recover">平均后选对且单序有错</option>
+<option value="regress">平均后选错且单序有对</option>
+<option value="bm">BM25 选错</option>
+</select>
+</div>
+<section>
+<div class="panel">
+<div id="cite"></div><h2 id="question" lang="en"></h2><div id="answer"></div>
+<div class="sub" id="context" style="margin-top:10px"></div>
+</div>
+<div id="passages"></div><div class="sub code" id="identifier"></div>
+</section>
+<aside>
+<div class="panel">
+<label for="model">当前模型</label><select id="model"></select>
+<label for="score">评分方法</label>
+<select id="score">
+<option value="logit">字母输出分数</option><option value="density">问题注意力</option>
+<option value="reference">提问前注意力</option><option value="lift">相对增幅</option>
+</select>
+<div class="row" id="rotation">
+<button data-r="0">顺序 1</button><button data-r="1">顺序 2</button><button data-r="2">顺序 3</button><button data-r="3">平均</button>
+</div>
+<p class="sub" id="notes"></p>
+</div>
+<div class="panel">
+<h3>各模型选中的原段号</h3>
+<table id="matrix"></table>
+<p class="sub">绿色为选对，橙色为选错。平均列将同一原段的三次分数对齐后再取均值。</p>
+<p id="keyword"></p>
+</div>
+<footer>选择字母由得分最高的候选确定。分数显示值经过舍入。选中证据不代表能生成正确答案。<br>使用方向键 ← → 可逐题查看。</footer>
+</aside>
+</main>
+<script>
+"use strict";
+const data=/*QUESTIONS*/[];
+const el=id=>document.getElementById(id);
+const names={baseline:"无门控",gate_headwise:"逐头门控",gate_elementwise:"逐元素门控"};
+const notes={logit:"比较回答位置上 A、B、C 的输出分数。分数越大，模型越倾向选择该字母。",density:"问题正文分给段内每个词元的平均注意力。",reference:"模型读到 Question: 时还没看到问题正文。这里显示标题对各段的平均注意力。",lift:"问题正文的平均注意力除以提问前的值，再取自然对数。正数表示注意力增加。"};
+const node=(tag,value,cls="")=>{const item=document.createElement(tag);item.className=cls;item.textContent=value;return item};
+const topBM=q=>Number(Object.keys(q.bm25).sort((a,b)=>q.bm25[b]-q.bm25[a]||a-b)[0]);
+let r=0;
+function render(){
+ const q=data[Number(el("sample").value)-1],m=el("model").value,s=el("score").value;
+ document.querySelectorAll("#rotation button").forEach(b=>{b.classList.toggle("active",+b.dataset.r===r);b.setAttribute("aria-pressed",String(+b.dataset.r===r))});
+ el("notes").textContent=notes[s];
+ el("passages").replaceChildren();el("matrix").replaceChildren();
+ for(const id of ["cite","question","answer","identifier","context","keyword"])el(id).textContent="";
+ if(!q){el("question").textContent="没有符合此条件的题目";return}
+ const group=q.scores[m][s],picked=group.picks[r],order=q.orders[r===3?0:r];
+ el("cite").textContent=q.title;
+ el("question").textContent=q.question;
+ el("answer").textContent="标注答案　"+q.answer+"　 ·　正确证据为原文第 "+q.gold+" 段";
+ el("context").textContent=(r===3?"按初始顺序显示三序均分":"按提示中的实际顺序显示")+"　·　"+names[m]+"选了第 "+picked+" 段";
+ el("identifier").textContent="SQuAD ID  "+q.id;
+ order.forEach((n,i)=>{
+  const a=node("article","",n===q.gold?"gold":n===picked?"wrong":"");
+  const head=node("div","","row");
+  if(r<3)head.append(node("span",q.labels[i],"letter"));
+  head.append(node("strong","第 "+n+" 段"));
+  if(n===q.gold)head.append(node("span","正确证据","tag"));
+  if(n===picked)head.append(node("span","模型选择",n===q.gold?"tag":"tag error"));
+  const score=group.values[r][n];
+  head.append(node("span",s==="reference"||s==="density"?score.toExponential(4):score.toFixed(4),"score"));
+  const p=node("p",q.texts[n]);p.lang="en";
+  const j=q.texts[n].indexOf(q.answer);
+  if(n===q.gold && j>=0)p.replaceChildren(q.texts[n].slice(0,j),node("mark",q.answer),q.texts[n].slice(j+q.answer.length));
+  a.append(head,p);el("passages").append(a);
+ });
+ const heading=node("tr","");
+ for(const col of ["模型","序 1","序 2","序 3","平均"])heading.append(node("th",col));
+ el("matrix").append(heading);
+ for(const [model,results] of Object.entries(q.scores)){
+   const row=node("tr","",model===m?"focus":"");row.append(node("th",names[model]));
+   results[s].picks.forEach((n,k)=>row.append(node("td",n,(n===q.gold?"ok":"no")+(model===m&&k===r?" focus":""))));
+   el("matrix").append(row);
+ }
+ el("keyword").textContent="BM25 选中第 "+topBM(q)+" 段，"+(topBM(q)===q.gold?"与标注一致。":"与标注不同。");
+}
+function filter(){
+ const select=el("sample"),last=select.value;
+ select.replaceChildren();
+ for(const q of data){
+   const picks=q.scores[el("model").value][el("score").value].picks;
+   const first=picks.slice(0,3),hits=first.filter(n=>n===q.gold).length,avg=picks[3]===q.gold;
+   if(!({all:true,change:new Set(first).size>1,miss:hits===0,recover:avg&&hits<3,regress:!avg&&hits>0,bm:topBM(q)!==q.gold})[el("filter").value])continue;
+   select.add(new Option(String(q.number).padStart(2,"0")+"　"+q.title,q.number));
+ }
+ if(Array.from(select.options).some(opt=>opt.value===last))select.value=last;
+ el("total").textContent=select.length+" / "+data.length+" 题";
+ render();
+}
+function advance(by){
+ const select=el("sample");
+ if(select.length){select.selectedIndex=(select.selectedIndex+by+select.length)%select.length;render()}
+}
+if(data.length){
+ Object.keys(data[0].scores).forEach(k=>el("model").add(new Option(names[k],k)));
+ for(const id of ["model","score","filter"])el(id).onchange=filter;
+ el("sample").onchange=render;
+ el("prev").onclick=()=>advance(-1);el("next").onclick=()=>advance(1);
+ document.querySelectorAll("#rotation button").forEach(b=>b.onclick=()=>{r=+b.dataset.r;render()});
+ document.addEventListener("keydown",e=>{if(e.target.tagName!=="SELECT"&&!e.altKey&&!e.metaKey&&!e.ctrlKey){if(e.key==="ArrowLeft")advance(-1);if(e.key==="ArrowRight")advance(1)}});
+ filter();
+}else el("question").textContent="请先运行 2.4_生成逐题查看器.py，然后打开生成的 HTML 文件。";
+</script>
+</html>
