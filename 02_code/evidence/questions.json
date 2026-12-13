@@ -1,0 +1,708 @@
+{
+  "source": "SQuAD 1.1 dev",
+  "seed": 20251213,
+  "max_tokens": 128,
+  "excluded_ids": [],
+  "questions": [
+    {
+      "title": "Super_Bowl_50",
+      "id": "56d724ea0d65d214001983c9",
+      "paragraphs": [
+        42,
+        4,
+        45
+      ],
+      "gold": 42,
+      "labels": "ABC"
+    },
+    {
+      "title": "Super_Bowl_50",
+      "id": "56beb6f23aeaaa14008c92a3",
+      "paragraphs": [
+        18,
+        51,
+        16
+      ],
+      "gold": 16,
+      "labels": "ACB"
+    },
+    {
+      "title": "Normans",
+      "id": "56de49564396321400ee277a",
+      "paragraphs": [
+        21,
+        36,
+        35
+      ],
+      "gold": 35,
+      "labels": "CAB"
+    },
+    {
+      "title": "Normans",
+      "id": "56de4b074396321400ee2793",
+      "paragraphs": [
+        38,
+        24,
+        39
+      ],
+      "gold": 39,
+      "labels": "CBA"
+    },
+    {
+      "title": "Doctor_Who",
+      "id": "572837402ca10214002da0f7",
+      "paragraphs": [
+        47,
+        58,
+        4
+      ],
+      "gold": 58,
+      "labels": "BCA"
+    },
+    {
+      "title": "Doctor_Who",
+      "id": "57283e652ca10214002da167",
+      "paragraphs": [
+        59,
+        55,
+        64
+      ],
+      "gold": 64,
+      "labels": "CBA"
+    },
+    {
+      "title": "Intergovernmental_Panel_on_Climate_Change",
+      "id": "57293d6d1d046914007791b7",
+      "paragraphs": [
+        5,
+        24,
+        6
+      ],
+      "gold": 6,
+      "labels": "ACB"
+    },
+    {
+      "title": "Intergovernmental_Panel_on_Climate_Change",
+      "id": "57293f8a6aef051400154bdf",
+      "paragraphs": [
+        18,
+        20,
+        10
+      ],
+      "gold": 10,
+      "labels": "ABC"
+    },
+    {
+      "title": "Kenya",
+      "id": "572914441d04691400779025",
+      "paragraphs": [
+        19,
+        23,
+        22
+      ],
+      "gold": 22,
+      "labels": "ABC"
+    },
+    {
+      "title": "Kenya",
+      "id": "572903d96aef0514001549a7",
+      "paragraphs": [
+        35,
+        15,
+        11
+      ],
+      "gold": 11,
+      "labels": "ABC"
+    },
+    {
+      "title": "Victoria_and_Albert_Museum",
+      "id": "572691d7708984140094ca6e",
+      "paragraphs": [
+        58,
+        6,
+        55
+      ],
+      "gold": 6,
+      "labels": "ACB"
+    },
+    {
+      "title": "Victoria_and_Albert_Museum",
+      "id": "57270676dd62a815002e97f1",
+      "paragraphs": [
+        5,
+        57,
+        39
+      ],
+      "gold": 57,
+      "labels": "BAC",
+      "review": {
+        "old_id": "57270676dd62a815002e97f4",
+        "old_gold": 57,
+        "reason": "原文未说明设计师的国籍"
+      }
+    },
+    {
+      "title": "Sky_(United_Kingdom)",
+      "id": "570966e0200fba1400367f50",
+      "paragraphs": [
+        11,
+        5,
+        1
+      ],
+      "gold": 11,
+      "labels": "BCA"
+    },
+    {
+      "title": "Sky_(United_Kingdom)",
+      "id": "57097b50200fba140036804d",
+      "paragraphs": [
+        6,
+        9,
+        20
+      ],
+      "gold": 20,
+      "labels": "BCA"
+    },
+    {
+      "title": "Imperialism",
+      "id": "57308ddc396df919000961a5",
+      "paragraphs": [
+        23,
+        9,
+        10
+      ],
+      "gold": 10,
+      "labels": "CAB"
+    },
+    {
+      "title": "Imperialism",
+      "id": "5730bd00069b5314008322da",
+      "paragraphs": [
+        12,
+        39,
+        29
+      ],
+      "gold": 39,
+      "labels": "ACB"
+    },
+    {
+      "title": "Huguenot",
+      "id": "571112ada58dae1900cd6bcc",
+      "paragraphs": [
+        12,
+        31,
+        35
+      ],
+      "gold": 35,
+      "labels": "CAB",
+      "review": {
+        "old_id": "571112ada58dae1900cd6bce",
+        "old_gold": 35,
+        "reason": "this theory 指代不清"
+      }
+    },
+    {
+      "title": "Huguenot",
+      "id": "57107c24a58dae1900cd69ec",
+      "paragraphs": [
+        3,
+        34,
+        8
+      ],
+      "gold": 8,
+      "labels": "ABC"
+    },
+    {
+      "title": "Force",
+      "id": "5737898f1c45671900574499",
+      "paragraphs": [
+        4,
+        27,
+        37
+      ],
+      "gold": 27,
+      "labels": "ABC"
+    },
+    {
+      "title": "Force",
+      "id": "57377862c3c5551400e51ef3",
+      "paragraphs": [
+        15,
+        18,
+        35
+      ],
+      "gold": 18,
+      "labels": "BAC",
+      "review": {
+        "old_id": "57376df3c3c5551400e51ed8",
+        "old_gold": 15,
+        "reason": "原题未区分静止和滑动"
+      }
+    },
+    {
+      "title": "Victoria_(Australia)",
+      "id": "570d3468b3d812140066d544",
+      "paragraphs": [
+        6,
+        22,
+        12
+      ],
+      "gold": 12,
+      "labels": "BAC"
+    },
+    {
+      "title": "Victoria_(Australia)",
+      "id": "570d418dfed7b91900d45dc1",
+      "paragraphs": [
+        9,
+        23,
+        16
+      ],
+      "gold": 16,
+      "labels": "ACB"
+    },
+    {
+      "title": "1973_oil_crisis",
+      "id": "5726487b5951b619008f6ede",
+      "paragraphs": [
+        10,
+        11,
+        21
+      ],
+      "gold": 10,
+      "labels": "BAC",
+      "review": {
+        "old_id": "5726487b5951b619008f6ee1",
+        "old_gold": 10,
+        "reason": "撤离方向与原文不符"
+      }
+    },
+    {
+      "title": "1973_oil_crisis",
+      "id": "5726241189a1e219009ac2e2",
+      "paragraphs": [
+        8,
+        9,
+        12
+      ],
+      "gold": 9,
+      "labels": "CBA"
+    },
+    {
+      "title": "Warsaw",
+      "id": "5733a2a9d058e614000b5f2c",
+      "paragraphs": [
+        9,
+        7,
+        14
+      ],
+      "gold": 14,
+      "labels": "CAB"
+    },
+    {
+      "title": "Warsaw",
+      "id": "57339eb9d058e614000b5ef8",
+      "paragraphs": [
+        12,
+        30,
+        13
+      ],
+      "gold": 12,
+      "labels": "ACB"
+    },
+    {
+      "title": "Teacher",
+      "id": "56e7550700c9c71400d76fca",
+      "paragraphs": [
+        1,
+        13,
+        3
+      ],
+      "gold": 13,
+      "labels": "BCA"
+    },
+    {
+      "title": "Teacher",
+      "id": "56e75e4500c9c71400d7702f",
+      "paragraphs": [
+        18,
+        23,
+        46
+      ],
+      "gold": 23,
+      "labels": "ABC"
+    },
+    {
+      "title": "Martin_Luther",
+      "id": "56f89a959b226e1400dd0c9d",
+      "paragraphs": [
+        75,
+        88,
+        55
+      ],
+      "gold": 75,
+      "labels": "CAB"
+    },
+    {
+      "title": "Martin_Luther",
+      "id": "56f80143aef2371900625d6a",
+      "paragraphs": [
+        15,
+        11,
+        13
+      ],
+      "gold": 13,
+      "labels": "BAC"
+    },
+    {
+      "title": "United_Methodist_Church",
+      "id": "5730bdfe396df9190009630e",
+      "paragraphs": [
+        1,
+        27,
+        33
+      ],
+      "gold": 27,
+      "labels": "CBA"
+    },
+    {
+      "title": "United_Methodist_Church",
+      "id": "5730b9852461fd1900a9cff9",
+      "paragraphs": [
+        46,
+        25,
+        52
+      ],
+      "gold": 25,
+      "labels": "CBA"
+    },
+    {
+      "title": "Genghis_Khan",
+      "id": "5726c4c8708984140094d0f7",
+      "paragraphs": [
+        35,
+        24,
+        50
+      ],
+      "gold": 24,
+      "labels": "CBA"
+    },
+    {
+      "title": "Genghis_Khan",
+      "id": "57273887dd62a815002e99a3",
+      "paragraphs": [
+        39,
+        52,
+        45
+      ],
+      "gold": 39,
+      "labels": "ACB"
+    },
+    {
+      "title": "Private_school",
+      "id": "572758e0f1498d1400e8f6b1",
+      "paragraphs": [
+        18,
+        9,
+        24
+      ],
+      "gold": 24,
+      "labels": "CBA"
+    },
+    {
+      "title": "Private_school",
+      "id": "57274712708984140094dbae",
+      "paragraphs": [
+        4,
+        2,
+        1
+      ],
+      "gold": 2,
+      "labels": "BCA",
+      "review": {
+        "old_id": "57274712708984140094dbb0",
+        "old_gold": 2,
+        "reason": "教育范围不能直接推断术语用法"
+      }
+    },
+    {
+      "title": "Yuan_dynasty",
+      "id": "572872822ca10214002da378",
+      "paragraphs": [
+        21,
+        34,
+        47
+      ],
+      "gold": 21,
+      "labels": "ABC"
+    },
+    {
+      "title": "Yuan_dynasty",
+      "id": "5728848cff5b5019007da298",
+      "paragraphs": [
+        36,
+        45,
+        44
+      ],
+      "gold": 44,
+      "labels": "BAC"
+    },
+    {
+      "title": "Pharmacy",
+      "id": "5726f2375951b619008f830f",
+      "paragraphs": [
+        19,
+        11,
+        2
+      ],
+      "gold": 19,
+      "labels": "BCA"
+    },
+    {
+      "title": "Pharmacy",
+      "id": "5726e985dd62a815002e94dc",
+      "paragraphs": [
+        12,
+        8,
+        13
+      ],
+      "gold": 13,
+      "labels": "CAB"
+    },
+    {
+      "title": "Scottish_Parliament",
+      "id": "572fc6f204bcaa1900d76cf8",
+      "paragraphs": [
+        22,
+        21,
+        19
+      ],
+      "gold": 19,
+      "labels": "BCA"
+    },
+    {
+      "title": "Scottish_Parliament",
+      "id": "572fc659b2c2fd1400568447",
+      "paragraphs": [
+        14,
+        28,
+        18
+      ],
+      "gold": 18,
+      "labels": "CAB"
+    },
+    {
+      "title": "Oxygen",
+      "id": "571ce9bddd7acb1400e4c1a0",
+      "paragraphs": [
+        35,
+        25,
+        7
+      ],
+      "gold": 7,
+      "labels": "ABC"
+    },
+    {
+      "title": "Oxygen",
+      "id": "571cd703dd7acb1400e4c182",
+      "paragraphs": [
+        6,
+        36,
+        37
+      ],
+      "gold": 36,
+      "labels": "ACB"
+    },
+    {
+      "title": "Chloroplast",
+      "id": "57296d1b1d0469140077940f",
+      "paragraphs": [
+        30,
+        11,
+        56
+      ],
+      "gold": 30,
+      "labels": "CAB"
+    },
+    {
+      "title": "Chloroplast",
+      "id": "572975511d046914007794aa",
+      "paragraphs": [
+        48,
+        52,
+        6
+      ],
+      "gold": 52,
+      "labels": "CBA"
+    },
+    {
+      "title": "Harvard_University",
+      "id": "5727aec03acd2414000de992",
+      "paragraphs": [
+        5,
+        3,
+        10
+      ],
+      "gold": 3,
+      "labels": "BAC"
+    },
+    {
+      "title": "Harvard_University",
+      "id": "5727d0f73acd2414000ded15",
+      "paragraphs": [
+        17,
+        16,
+        24
+      ],
+      "gold": 16,
+      "labels": "BAC"
+    },
+    {
+      "title": "Immune_system",
+      "id": "5728f7774b864d1900165131",
+      "paragraphs": [
+        26,
+        6,
+        23
+      ],
+      "gold": 6,
+      "labels": "ACB"
+    },
+    {
+      "title": "Immune_system",
+      "id": "5729f9953f37b31900478621",
+      "paragraphs": [
+        25,
+        32,
+        30
+      ],
+      "gold": 25,
+      "labels": "CBA"
+    },
+    {
+      "title": "Steam_engine",
+      "id": "57114667a58dae1900cd6d83",
+      "paragraphs": [
+        38,
+        29,
+        13
+      ],
+      "gold": 13,
+      "labels": "BCA",
+      "review": {
+        "old_id": "57114667a58dae1900cd6d82",
+        "old_gold": 13,
+        "reason": "原标注将委托人当成开发者"
+      }
+    },
+    {
+      "title": "Steam_engine",
+      "id": "5711658e50c2381900b54ad7",
+      "paragraphs": [
+        12,
+        44,
+        1
+      ],
+      "gold": 44,
+      "labels": "ACB"
+    },
+    {
+      "title": "Nikola_Tesla",
+      "id": "56e1127bcd28a01900c67549",
+      "paragraphs": [
+        68,
+        23,
+        58
+      ],
+      "gold": 68,
+      "labels": "BCA"
+    },
+    {
+      "title": "Nikola_Tesla",
+      "id": "56e10d2dcd28a01900c674d7",
+      "paragraphs": [
+        42,
+        82,
+        59
+      ],
+      "gold": 59,
+      "labels": "CBA",
+      "review": {
+        "old_id": "56e10d2dcd28a01900c674d9",
+        "old_gold": 59,
+        "reason": "he 缺少明确先行词"
+      }
+    },
+    {
+      "title": "Fresno,_California",
+      "id": "5725e748ec44d21400f3d735",
+      "paragraphs": [
+        7,
+        13,
+        12
+      ],
+      "gold": 13,
+      "labels": "BAC"
+    },
+    {
+      "title": "Fresno,_California",
+      "id": "5725cfd0271a42140099d229",
+      "paragraphs": [
+        15,
+        28,
+        2
+      ],
+      "gold": 2,
+      "labels": "ABC"
+    },
+    {
+      "title": "Computational_complexity_theory",
+      "id": "56e16839cd28a01900c67889",
+      "paragraphs": [
+        2,
+        12,
+        20
+      ],
+      "gold": 2,
+      "labels": "BAC",
+      "review": {
+        "old_id": "56e1ba41cd28a01900c67ae2",
+        "old_gold": 21,
+        "reason": "原题缺少快排限定，多个段落可答"
+      }
+    },
+    {
+      "title": "Computational_complexity_theory",
+      "id": "56e202e9e3433e1400423240",
+      "paragraphs": [
+        5,
+        45,
+        1
+      ],
+      "gold": 45,
+      "labels": "CAB"
+    },
+    {
+      "title": "Southern_California",
+      "id": "5705e63175f01819005e7723",
+      "paragraphs": [
+        21,
+        5,
+        9
+      ],
+      "gold": 5,
+      "labels": "CAB"
+    },
+    {
+      "title": "Southern_California",
+      "id": "5705fd8475f01819005e7842",
+      "paragraphs": [
+        22,
+        13,
+        18
+      ],
+      "gold": 18,
+      "labels": "BCA"
+    }
+  ]
+}
