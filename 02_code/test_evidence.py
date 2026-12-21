@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import mean
 
 from evidence_data import ROOT, MODELS, write_csv
-from evidence_scores import evaluate, load_model, load_spec, paired_rows, pick, read_csv
+from evidence_scores import SCORES, evaluate, load_model, load_spec, paired_rows, pick, read_csv
 
 
 SPEC = ROOT / "02_code/evidence"
@@ -42,7 +42,7 @@ class EvidenceTests(unittest.TestCase):
                 n = e["paragraphs"][(r+p-1) % 3]
                 group[r, p] = dict(paragraph=n, position=p, label=label, sink=.2,
                                    logit=10*(label == "A") + (n == e["gold"]),
-                                   reference=.001, density=.001, lift=0.)
+                                   reference=.001, density=.001, lift=0., difference=0.)
         trials, question = evaluate("example", 1, e, group, self.features)
         self.assertEqual([t["pred_label"] for t in trials], ["A"]*3)
         self.assertEqual(question["logit_hits"], 1)
@@ -56,7 +56,7 @@ class EvidenceTests(unittest.TestCase):
         rows = []
         for i in range(4):
             row = dict(id=i, title=i//2, sink=.4, bm25_hit=1, pos1_hit=1, pos2_hit=0, pos3_hit=0)
-            for s in ("logit", "density", "lift", "reference"):
+            for s in SCORES:
                 row[s+"_hits"] = 1
                 row[s+"_avg_hit"] = 1
             rows.append(row)
@@ -66,6 +66,24 @@ class EvidenceTests(unittest.TestCase):
         for row in inter:
             self.assertEqual((row["delta_pp"], row["low_pp"], row["high_pp"]), (0., 0., 0.))
             self.assertEqual(row["articles"], 2)
+
+    def test_cross_model_comparison_keeps_questions_paired(self):
+        # 两个模型分别在两题上有得有失。合并后每一道题的差值均为零。
+        models = {"baseline": [], "gate_headwise": []}
+        for m, rows in enumerate(models.values()):
+            for i in range(2):
+                row = dict(id=i, title=str(i), sink=.1, bm25_hit=0, pos1_hit=0, pos2_hit=0, pos3_hit=0)
+                for s in SCORES:
+                    row[s+"_hits"] = 0
+                    row[s+"_avg_hit"] = 0
+                row["difference_hits"] = 3 if m == i else 0
+                row["lift_hits"] = 3 - row["difference_hits"]
+                rows.append(row)
+        result = next(r for r in paired_rows(models, 500, 42)
+                      if r["model"] == "model_mean" and r["metric"] == "difference"
+                      and r["versus_metric"] == "lift")
+        self.assertEqual((result["questions"], result["equal"]), (2, 2))
+        self.assertEqual((result["low_pp"], result["high_pp"]), (0., 0.))
 
     def test_reject_corrupted_input(self):
         # 仅读取已发布的前九行，负例放在临时目录中，不覆盖任何实验文件。
@@ -98,6 +116,8 @@ class EvidenceTests(unittest.TestCase):
         for model in MODELS:
             raw = read_csv(RESULT / "raw" / (model + ".csv"))
             self.assertEqual(len(raw), 540)
+            for row in raw:
+                row["difference"] = float(row["density"]) - float(row["reference"])
             hits, balanced = Counter(), Counter()
             all_ok = changed = 0
             for i, entry in enumerate(self.entries, 1):
@@ -108,13 +128,14 @@ class EvidenceTests(unittest.TestCase):
                     self.assertEqual(len(candidates), 3)
                     correct = next(x for x in candidates if int(x["paragraph"]) == entry["gold"])
                     balanced[correct["position"], correct["label"]] += 1
-                    best = min(candidates, key=lambda x: (-float(x["logit"]), int(x["paragraph"])))
-                    self.assertEqual(best["paragraph"], published[model, i, r]["logit_paragraph"])
-                    answers.append(int(best["paragraph"]))
+                    for method in SCORES:
+                        best = min(candidates, key=lambda x: (-float(x[method]), int(x["paragraph"])))
+                        self.assertEqual(best["paragraph"], published[model, i, r][method+"_paragraph"])
+                    answers.append(int(published[model, i, r]["logit_paragraph"]))
                     hits[correct["position"]] += answers[-1] == entry["gold"]
                 changed += len(set(answers)) > 1
                 all_ok += answers.count(entry["gold"]) == 3
-                for method in ("logit", "reference", "density", "lift"):
+                for method in SCORES:
                     scores = {n: mean(float(x[method]) for x in rows if int(x["paragraph"]) == n)
                               for n in entry["paragraphs"]}
                     best = min(scores, key=lambda n: (-scores[n], n))

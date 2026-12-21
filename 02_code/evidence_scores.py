@@ -7,7 +7,8 @@ from statistics import mean
 
 import numpy as np
 
-SCORES = ("logit", "density", "reference", "lift")
+RAW_SCORES = ("logit", "density", "reference", "lift")
+SCORES = (*RAW_SCORES, "difference")
 LEXICAL = ("overlap", "bm25")
 
 
@@ -60,11 +61,13 @@ def load_model(raw, model, entries, features):
         check(int(row["gold"]) == e["gold"] and int(row["paragraph"]) == n, key)
         check(row["label"] == e["labels"][pos-1], key)
         check(all(row[k] == f[k] for k in ("input_sha256", "tokens", "span_tokens")), key)
-        scores = {k: float(row[k]) for k in (*SCORES, "sink")}
+        scores = {k: float(row[k]) for k in (*RAW_SCORES, "sink")}
         check(all(math.isfinite(v) for v in scores.values()), key)
         check(0 < scores["density"] <= 1 and 0 < scores["reference"] <= 1 and 0 <= scores["sink"] <= 1, key)
         check(math.isclose(scores["lift"], math.log(scores["density"] / scores["reference"]),
                            abs_tol=1e-12), key)
+        # 事后对照仅使用已经保存的两个读数，不需要另跑模型或修改原始记录。
+        scores["difference"] = scores["density"] - scores["reference"]
         groups[i][r, pos] = dict(paragraph=n, position=pos, label=row["label"], **scores)
     check(groups, model)
     for i, group in groups.items():
@@ -200,8 +203,16 @@ def paired_rows(by_model, repetitions, seed):
                 compare((model, key), ("baseline", key))
         for a, b in (("logit_avg", "logit"), ("density", "logit"), ("lift", "logit"),
                      ("lift", "density"), ("lift_avg", "lift"), ("lift_avg", "logit_avg"),
-                     ("lift_avg", "density_avg"), ("pos2_hit", "pos1_hit"), ("pos2_hit", "pos3_hit")):
+                     ("lift_avg", "density_avg"), ("pos2_hit", "pos1_hit"), ("pos2_hit", "pos3_hit"),
+                     ("difference", "density"), ("difference", "lift"), ("difference_avg", "lift_avg")):
             compare((model, a), (model, b))
-        for key in ("logit", "logit_avg", "density", "lift", "lift_avg"):
+        for key in ("logit", "logit_avg", "density", "lift", "lift_avg", "difference", "difference_avg"):
             compare((model, key), ("lexical", "bm25"))
+    # 在同一题内先汇总所有模型及排列，再以文章为单位抽样。模型数不增加独立题数。
+    if len(by_model) > 1:
+        for key in ("logit", "density", "lift", "difference"):
+            metrics["model_mean", key] = np.mean([metrics[m, key] for m in by_model], axis=0)
+        for a, b in (("density", "logit"), ("lift", "density"), ("difference", "density"),
+                     ("difference", "lift")):
+            compare(("model_mean", a), ("model_mean", b))
     return rows

@@ -88,6 +88,7 @@ footer{font-size:12px;color:var(--soft);padding:0 5px}
 <select id="score">
 <option value="logit">字母输出分数</option><option value="density">问题注意力</option>
 <option value="reference">提问前注意力</option><option value="lift">相对增幅</option>
+<option value="difference">注意力差值（补充对照）</option>
 </select>
 <div class="row" id="rotation">
 <button data-r="0">顺序 1</button><button data-r="1">顺序 2</button><button data-r="2">顺序 3</button><button data-r="3">平均</button>
@@ -112,6 +113,7 @@ const notes={logit:"比较回答位置上 A、B、C 的输出分数。分数越�
 const node=(tag,value,cls="")=>{const item=document.createElement(tag);item.className=cls;item.textContent=value;return item};
 const topBM=q=>Number(Object.keys(q.bm25).sort((a,b)=>q.bm25[b]-q.bm25[a]||a-b)[0]);
 let r=0;
+notes.difference="用问题正文对每段的平均注意力减去问题标题对该段的平均注意力。此项为实验结束后追加的对照。";
 function render(){
  const q=data[Number(el("sample").value)-1],m=el("model").value,s=el("score").value;
  document.querySelectorAll("#rotation button").forEach(b=>{b.classList.toggle("active",+b.dataset.r===r);b.setAttribute("aria-pressed",String(+b.dataset.r===r))});
@@ -133,7 +135,7 @@ function render(){
   if(n===q.gold)head.append(node("span","正确证据","tag"));
   if(n===picked)head.append(node("span","模型选择",n===q.gold?"tag":"tag error"));
   const score=group.values[r][n];
-  head.append(node("span",s==="reference"||s==="density"?score.toExponential(4):score.toFixed(4),"score"));
+  head.append(node("span",["reference","density","difference"].includes(s)?score.toExponential(4):score.toFixed(4),"score"));
   const p=node("p",q.texts[n]);p.lang="en";
   const j=q.texts[n].indexOf(q.answer);
   if(n===q.gold && j>=0)p.replaceChildren(q.texts[n].slice(0,j),node("mark",q.answer),q.texts[n].slice(j+q.answer.length));

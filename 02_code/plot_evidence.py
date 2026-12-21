@@ -52,23 +52,24 @@ def _position(output, summaries):
 def _methods(output, summaries, rows):
     names = [s["model"] for s in summaries]
     rate = {(r["model"], r["method"]): r["accuracy"] for r in rows}
-    fig = Figure(figsize=(12, 6.6))
+    fig = Figure(figsize=(13.5, 6.6))
     ax = fig.subplots()
     fig.subplots_adjust(left=.075, right=.98, top=.77, bottom=.19)
     fig.suptitle("同一批候选段，换一种评分方法会怎样？", y=.965, size=17, weight="bold")
-    keys = ["logit", "reference", "density", "lift", "logit_avg", "density_avg", "lift_avg"]
-    _axis(ax, ["字母输出", "提问前", "问题注意力", "相对增幅", "字母输出", "问题注意力", "相对增幅"])
+    keys = ["logit", "reference", "density", "lift", "difference",
+            "logit_avg", "density_avg", "lift_avg", "difference_avg"]
+    _axis(ax, ["字母输出", "提问前", "问题注意力", "相对增幅", "差值*", "字母输出", "问题注意力", "相对增幅", "差值*"])
     _bars(ax, names, [[rate[name, key] for key in keys] for name in names])
     ax.set_ylabel("证据定位命中率", labelpad=9)
-    ax.axvline(3.5, color="#94A4B1", lw=.9, ls=":")
+    ax.axvline(4.5, color="#94A4B1", lw=.9, ls=":")
     bm25 = rate["lexical", "bm25"]
     ax.axhline(bm25, color="#8C4F81", lw=1.6, ls="--", label=f"BM25  {bm25:.1%}", zorder=3)
-    ax.set_xlim(-.53, 6.53)
-    ax.text(1.5, 1.12, "每次输入独立选段", ha="center", size=12)
-    ax.text(5, 1.12, "按原段号对齐后三序平均", ha="center", size=12)
+    ax.set_xlim(-.53, 8.53)
+    ax.text(2, 1.12, "每次输入独立选段", ha="center", size=12)
+    ax.text(6.5, 1.12, "按原段号对齐后三序平均", ha="center", size=12)
     fig.legend(*ax.get_legend_handles_labels(), loc="upper center", ncol=len(names)+1, frameon=False,
                bbox_to_anchor=(.50, .90))
-    fig.text(.52, .067, "相对增幅为问题正文与提问前标题对该段平均注意力之比的对数。灰色虚线为随机三选一。", ha="center", size=10)
+    fig.text(.52, .067, "相对增幅取提问前后注意力比值的对数。* 差值为事后补充对照，计算时用问题正文的平均注意力减去标题的平均注意力。灰色虚线为随机三选一。", ha="center", size=10)
     fig.savefig(output / "methods.png")
 
 
