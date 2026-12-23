@@ -69,7 +69,7 @@ python scripts/summarize_evidence.py --models baseline --samples 1 2 --result-di
 
 ## 编译实验报告
 
-[主文件](../report/gated-attention.tex)加载[图形定义](../report/figures.tex)和[实验数据](../report/experiment-data.tex)。三份文件放在同一目录即可用完整的 TeX Live 编译。图 1 和图 5 用 TikZ 绘制，其余图形和实验表格的读数来自首词元数组、在题单上保存的原始分数及汇总表。
+[主文件](../report/gated-attention.tex)加载[图形定义](../report/figures.tex)和[实验数据](../report/experiment-data.tex)。三份文件放在同一目录即可用完整的 TeX Live 编译。图 1 用矩阵示意张量形状和门值广播。图 5(a) 用分块示意因果注意力的取值区域，格数不代表实际词元数。图 5(b)、(c) 和表 5 共用[无门控模型的原始分数](../results/evidence/raw/baseline.csv)，图中取第 4 题左移一段的三条记录。核对时应先按原始精度计算对数比值，再四舍五入到三位小数。
 
 从仓库根目录执行以下命令。默认检查现有绘图和表格数据，不下载权重。
 
