@@ -114,7 +114,7 @@ def example(folder):
     raw = [r for r in read_csv(folder / "raw/baseline.csv") if int(r["sample"]) == 4]
     check(len(trials) == 3 and len(raw) == 9 and
           all(r["title"] == "Normans" and r["gold"] == "39" for r in raw), "第 4 题")
-    order_rows, score_rows = [], []
+    order_rows, score_rows, diagram = [], [], []
     for t in sorted(trials, key=lambda r: int(r["rotation"])):
         order = sorted((r for r in raw if r["rotation"] == t["rotation"]), key=lambda r: int(r["position"]))
         check("".join(x["label"] for x in order) == "CBA", "示例题字母顺序")
@@ -127,10 +127,18 @@ def example(folder):
             b, d = (float(r[x]) for x in ("reference", "density"))
             values = [1000*b, 1000*d, float(r["lift"]), 1000*(d-b)]
             nums = [f"{v:.3f}" for v in values]
+            if t["rotation"] == "1":
+                # 图 5 与表 5 使用相同记录。先核对原始精度的对数比值，再格式化数字。
+                check(b > 0 and d > 0 and np.isclose(np.log(d / b), values[2]), "示例段落比值")
+                diagram.append([r["paragraph"], *nums[:3],
+                                int(r["paragraph"] == t["density_paragraph"]),
+                                int(r["paragraph"] == t["lift_paragraph"])])
             for k, key in enumerate(("density", "lift", "difference"), 1):
                 if r["paragraph"] == t[key+"_paragraph"]:
                     nums[k] = r"\textbf{" + nums[k] + "}"
             score_rows.append([label if r["position"] == "1" else "", r["label"], r["paragraph"], *nums])
+    check([row[0] for row in diagram] == ["24", "39", "38"], "图 5 的段落次序")
+    yield series("exampledata", "paragraph ref density lift bestdensity bestlift", diagram)
     yield table("orderrows", order_rows)
     yield table("examplerows", score_rows, split=3)
 

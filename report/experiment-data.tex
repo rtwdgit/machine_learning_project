@@ -102,6 +102,13 @@ row estimate low high\\
 8 1.66667 -0.55556 3.88889\\
 }\effectdata
 
+\pgfplotstableread[row sep=\\]{
+paragraph ref density lift bestdensity bestlift\\
+24 0.465 0.507 0.088 0 0\\
+39 0.615 1.668 0.998 0 1\\
+38 1.055 1.966 0.623 1 0\\
+}\exampledata
+
 \newcommand{\orderrows}{%
 原顺序 & 38 & 24 & 39 & A & A & 39\\
 左移一段 & 24 & 39 & 38 & B & A & 38\\
