@@ -1,5 +1,8 @@
 __pycache__/
+*.py[cod]
+.pytest_cache/
 .venv/
 /.cache/
 *.safetensors
-/01_paper/GatedAttention_arXiv2505.06708.pdf
+~$*
+.~lock.*#
