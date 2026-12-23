@@ -1,78 +1,227 @@
-% 两张框架图均以毫米为坐标单位，主路径用深色，门控或校准分支用青色。
+% 论文插图。格子表示张量的行、列或词元组，数值只用于实测图。
 \definecolor{Ink}{HTML}{203853}
 \definecolor{Green}{HTML}{00675D}
 \definecolor{Brown}{HTML}{99441C}
 \definecolor{Line}{HTML}{72879A}
-\definecolor{Pale}{HTML}{F0F4F7}
-\usetikzlibrary{arrows.meta,calc}
+\definecolor{Tensor}{HTML}{43698D}
+\definecolor{Gate}{HTML}{00776F}
+\definecolor{Query}{HTML}{B05222}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
 \tikzset{
-  flow/.style={x=1mm,y=-1mm,>=Latex,font=\fontsize{10.2pt}{12.4pt}\selectfont,
-    every node/.style={text=Ink,align=center,inner sep=1pt}},
-  step/.style={draw=Line,fill=Pale,line width=.5pt,rounded corners=1.3pt,
-    minimum width=#1,minimum height=11mm,inner xsep=2pt},
-  high/.style={fill=Green!7,draw=Green,text=Green,line width=.8pt},
-  warm/.style={fill=Brown!6,draw=Brown,text=Brown,line width=.65pt},
-  lead/.style={draw=Ink,line width=.72pt,-{Latex[length=1.9mm,width=1.5mm]}},
-  signal/.style={lead,draw=Green,line width=.93pt},
-  aside/.style={font=\fontsize{9pt}{11pt}\selectfont,fill=white,inner xsep=1pt}}
+  paper/.style={x=1mm,y=-1mm,>=Latex,
+    font=\fontsize{10pt}{12pt}\selectfont,
+    every node/.style={text=Ink,inner sep=.35pt,outer sep=0pt}},
+  panel/.style={anchor=west,font=\fontsize{10.7pt}{12pt}\selectfont\heiti},
+  dimlabel/.style={text=Ink!90,font=\fontsize{8.8pt}{10pt}\selectfont},
+  mathlabel/.style={font=\fontsize{11pt}{12pt}\selectfont},
+  op/.style={font=\fontsize{13pt}{14pt}\selectfont},
+  arr/.style={draw=Ink,line width=.68pt,-{Latex[length=1.8mm,width=1.35mm]}},
+  subrule/.style={draw=Line!48,line width=.36pt},
+  tile/.style={draw=white,line width=.32pt},
+  guide/.style={draw=Line!38,line width=.3pt,dash pattern=on 1.2pt off 1.2pt}}
+\newcommand{\paneltitle}[4]{\node[panel] at (#1,#2){\textbf{(#3)}\enspace #4};}
+% 小矩阵：前两个坐标指定中心，随后为行、列、单元边长及填充色。
+\newcommand{\tensorgrid}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \fill[#6] ({-#4*#5/2},{-#3*#5/2}) rectangle ({#4*#5/2},{#3*#5/2});
+  \foreach \r in {1,...,#3}{
+    \draw[white,line width=.4pt] ({-#4*#5/2},{(\r-#3/2)*#5}) --++ ({#4*#5},0);}
+  \foreach \c in {1,...,#4}{
+    \draw[white,line width=.4pt] ({(\c-#4/2)*#5},{-#3*#5/2}) --++ (0,{#3*#5});}
+  \end{scope}}
+% 门值示意。broadcast 模式下，同一行的通道共享一个门值。
+\newcommand{\gategrid}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \foreach \r/\base in {1/73,2/23,3/53,4/90,5/36,6/63}{
+    \foreach \c in {1,...,#3}{
+      \ifnum#5=1 \edef\tint{\base}\else
+        \pgfmathtruncatemacro{\tint}{15+mod(23*\r+42*\c+11*\c*\r,81)}\fi
+      \fill[tile,fill=Gate!\tint] ({(\c-1-#3/2)*#4},{(\r-4)*#4}) rectangle ++(#4,#4);}}
+  \end{scope}}
+
+% 图 1。上排是可直接从左向右读的矩阵等式。下排展开门值与残差路径。
 \newcommand{\originalframework}{%
-\begin{tikzpicture}[flow]
-\node[step=22mm] (H) at (11,0) {层输入 $H$\\$T\times2048$};
-\node[step=45mm] (X) at (52,0) {$X=\rms_1(H)$\\均方根归一化};
-\node[step=73mm] (proj) at (119,0) {无偏置投影 $XW_{qg},XW_k,XW_v$\\按 8 个键值组拆分查询、门控、键和值};
-\draw[lead] (H)--(X);
-\draw[lead] (X)--(proj);
-\node[step=55mm] (qk) at (46,20) {查询 $Q_h^0$、键 $K_g^0$\\按头 RMSNorm 后做 RoPE};
-\node[step=30mm] (v) at (95,20) {值 $V_g$\\$T\times128$};
-\node[step=39mm,high] (B) at (136,20) {门控输入 $B_h$\\$G_h=\sigma(B_h)$};
-\draw[lead] (proj.south)--(119,10) -| (qk.north);
-\draw[lead] (95,10) -- (v.north);
-\fill[Ink] (95,10) circle (.85pt);
-\draw[signal] (136,5.5) -- (B.north);
-\node[step=55mm] (att) at (46,40) {点积除以 $\sqrt{128}$，加因果掩码\\沿键位置做 softmax，得 $A_h$};
-\node[step=30mm] (Y) at (95,40) {加权求和\\$Y_h=A_hV_g$};
-\node[step=39mm,high] (Yp) at (136,40) {\textbf{G1}\quad 门控相乘\\$Y'_h=Y_h\odot G_h$};
-\draw[lead] (qk)--(att);
-\draw[lead] (v)--(Y);
-\draw[lead] (att)--(Y);
-\draw[signal] (B)--(Yp);
-\draw[lead] (Y)--(Yp);
-\node[step=71mm] (out) at (110,60) {16 个头沿特征维拼接，投影至 2048 维\\$O=\concat(Y'_1,\ldots,Y'_{16})W_o$};
-\draw[lead] (Yp.south)--(136,54.5);
-\node[step=54mm] (z) at (38,60) {第一次残差连接\quad $Z=H+O$};
-\draw[lead] (out)--(z);
-\draw[lead] (5,5.5)--(5,60)--(z.west);
-\node[step=80mm] (ffn) at (51,79) {$\widetilde Z=\rms_2(Z)$，SwiGLU 前馈网络\\$F=\silu(\widetilde ZW_1)\odot(\widetilde ZW_2)$};
-\node[step=55mm] (last) at (128,79) {第二次残差连接\\$H_{\mathrm{out}}=Z+FW_3$};
-\draw[lead] (z.south)--(38,73.5);
-\draw[lead] (ffn)--(last);
-\draw[lead] (61,65.5)--(61,69.5) -| (128,73.5);
-\node[aside] at (95,69.5) {$Z$};
+\begin{tikzpicture}[paper]
+\paneltitle{0}{2}{a}{单个注意力头的计算}
+\node[anchor=east] at (159,2) {$X=\rms_1(H)\qquad U=XW_{qg}\,\longmapsto\,(Q_h^0,B_h)\qquad g=\lceil h/2\rceil$};
+\draw[subrule] (0,6)--(159,6);
+% 查询和键分别以 T 行、T 列显示。箭头上为缩放和掩码，下为沿键位置的 softmax。
+\tensorgrid{6}{21.5}{6}{4}{2.55}{Tensor!64}
+\tensorgrid{26.5}{21.5}{4}{6}{2.55}{Tensor!42}
+\node[op] at (15,21.5) {$\times$};
+\node[mathlabel] at (6,10.7) {$Q_h$};
+\node[mathlabel] at (26.5,10.7) {$K_g\trans$};
+\node[dimlabel] at (6,32.4) {$T\times128$};
+\node[dimlabel] at (26.5,32.4) {$128\times T$};
+\draw[arr] (36,21.5)--(59.6,21.5);
+\node at (47.7,16.9) {$\frac{Q_hK_g\trans}{\sqrt{128}}+M$};
+\node[dimlabel] at (47.7,25.2) {$\operatorname{softmax}_{b}$};
+\foreach \r in {1,...,6}{
+  \foreach \c in {1,...,\r}{
+    \fill[tile,fill=Tensor!75] ({61.4+2.55*(\c-1)},{13.85+2.55*(\r-1)}) rectangle ++(2.55,2.55);}}
+\draw[Line!70,line width=.38pt] (61.4,13.85) rectangle (76.7,29.15);
+\node[dimlabel] at (72.6,17.6) {$0$};
+\node[mathlabel] at (69.05,10.7) {$A_h$};
+\node[dimlabel] at (69.05,32.4) {$T\times T$};
+\node[op] at (80.6,21.5) {$\times$};
+\tensorgrid{90}{21.5}{6}{4}{2.55}{Tensor!52}
+\node[mathlabel] at (90,10.7) {$V_g$};
+\node[op] at (99.5,21.5) {$=$};
+\tensorgrid{109}{21.5}{6}{4}{2.55}{Tensor!76}
+\node[mathlabel] at (109,10.7) {$Y_h$};
+\node[op,text=Green] at (119.5,21.5) {$\boldsymbol{\odot}$};
+\gategrid{130}{21.5}{4}{2.55}{0}
+\node[mathlabel,text=Green] at (130,10.7) {$G_h=\sigma(B_h)$};
+\node[op] at (141.5,21.5) {$=$};
+% Y' 的色阶与门值对应，表示通道的保留比例。
+\begin{scope}[shift={(152.5,21.5)}]
+\foreach \r in {1,...,6}{\foreach \c in {1,...,4}{
+  \pgfmathtruncatemacro{\tint}{round(.76*(15+mod(23*\r+42*\c+11*\c*\r,81)))}
+  \fill[tile,fill=Tensor!\tint] ({(\c-3)*2.55},{(\r-4)*2.55}) rectangle ++(2.55,2.55);}}
+\end{scope}
+\node[mathlabel] at (152.5,10.7) {$Y'_h$};
+\foreach \x in {90,109,130,152.5}{\node[dimlabel] at (\x,32.4) {$T\times128$};}
+\draw[Green,decorate,decoration={brace,amplitude=1.35mm,mirror},line width=.65pt]
+  (103.6,35.1)--(135.4,35.1);
+\node[dimlabel,text=Green] at (119.5,39.3) {\textbf{G1}\enspace 逐元素相乘};
+\node[dimlabel,anchor=west] at (0,39.3) {$Q_h=\rope(\rms_Q(Q_h^0))\qquad K_g=\rope(\rms_K(K_g^0))$};
+
+\draw[subrule] (0,44)--(159,44);
+\draw[subrule] (68,47)--(68,84);
+\paneltitle{0}{49}{b}{门值沿通道的分布}
+\node at (18,56) {逐头门控};
+\node at (52.5,56) {逐元素门控};
+\gategrid{3.4}{67.5}{1}{2.7}{1}
+\draw[arr,draw=Green] (6,67.5)--(14.4,67.5);
+\node[dimlabel,text=Green] at (10.1,64) {广播};
+\gategrid{25}{67.5}{7}{2.7}{1}
+\gategrid{52.5}{67.5}{7}{2.7}{0}
+\node[dimlabel] at (3.4,79.9) {$T\times 1$};
+\foreach \x in {25,52.5}{\node[dimlabel] at (\x,79.9) {$T\times128$};}
+% 16 个头沿通道方向拼接。圆中加号表示逐元素残差相加。
+\paneltitle{72}{49}{c}{多头拼接与残差连接}
+\node[dimlabel,anchor=east] at (159,49) {$W_o\in\R^{2048\times2048}$};
+\foreach \j in {2,1,0}{
+  \begin{scope}[shift={({79+1.6*\j},{64-1.25*\j})}]
+    \fill[white] (-4.2,-5.1) rectangle (4.2,5.1);
+    \tensorgrid{0}{0}{5}{4}{2}{Tensor!58}
+    \draw[Tensor,line width=.35pt] (-4,-5) rectangle (4,5);
+  \end{scope}}
+\node[dimlabel] at (80.6,54.2) {$Y'_1,\dots,Y'_{16}$};
+\draw[arr] (88.1,62.7)--(98.1,62.7);
+\node[dimlabel] at (93,59.5) {拼接};
+\foreach \k in {0,...,15}{
+  \pgfmathtruncatemacro{\tint}{38+14*mod(\k,4)}
+  \fill[tile,fill=Tensor!\tint] ({99.9+\k*1.78},57.7) rectangle ++(1.78,10);}
+\node[dimlabel] at (114,54.2) {$T\times2048$};
+\draw[arr] (130,62.7)--(140.7,62.7);
+\node[dimlabel] at (135.1,59.4) {$W_o$};
+\node[op] at (143.4,62.7) {$\oplus$};
+\draw[arr] (143.4,55.4)--(143.4,60.2);
+\node[mathlabel] at (143.4,53.6) {$H$};
+\draw[arr] (146.1,62.7)--(153.7,62.7);
+\node[mathlabel] at (156.5,62.7) {$Z$};
+\node[dimlabel] at (115.5,73.4) {$\widetilde Z=\rms_2(Z)$};
+\node at (115.5,80) {$H_{\rm out}=Z+\bigl[\silu(\widetilde ZW_1)\odot(\widetilde ZW_2)\bigr]W_3$};
 \end{tikzpicture}}
 
+% 图 5a 只表示因果掩码和分块索引。一个小格代表一组词元，色深不编码权重。
 \newcommand{\improvedframework}{%
-\begin{tikzpicture}[flow]
-\node[anchor=west,font=\heiti\small] at (0,0) {一次前向计算的输入顺序};
-\draw[lead] (46,0)--(155,0);
-\node[step=60mm] (ps) at (30,11) {选择指令与三个候选段\\段内只统计正文词元};
-\node[step=32mm,high] (head) at (78,11) {\texttt{Question:}\\标题位置 $R_0$};
-\node[step=32mm,warm] (q) at (112,11) {问题正文\\位置 $R_q$};
-\node[step=25mm] at (142.5,11) {回答前缀};
-\node[step=155mm] (read) at (77.5,31) {读取各层 softmax 后、门控前的注意力矩阵 $A_{\ell,h}$\\列选同一候选段的正文位置 $P$，行分别取标题位置和问题正文位置};
-\draw[signal] (head.south)--(78,25.5);
-\draw[lead,draw=Brown] (q.south)--(112,25.5);
-\draw[lead] (ps.south)--(30,25.5);
-\node[step=72mm,high] (b) at (36,51) {读取问题正文之前\quad $b_P=D(P,R_0)$\\标题可读三个候选段，看不到问题正文};
-\node[step=72mm,warm] (d) at (119,51) {读取问题正文时\quad $d_P=D(P,R_q)$\\问题词元可读取三个候选段};
-\draw[signal] (36,36.5)--(b.north);
-\draw[lead,draw=Brown] (119,36.5)--(d.north);
-\node[step=91mm,high] (ratio) at (50,72) {按段校准\quad 比值 $\ln(d_P/b_P)$\\事后对照\quad 差值 $d_P-b_P$};
-\draw[signal] (b.south)--(36,66.5);
-\draw[lead,draw=Brown] (d.south)--(119,61.3) -| (79,66.5);
-\node[step=51mm] (chosen) at (129.5,72) {三段按同一规则评分\\取最高分对应的原段号};
-\draw[lead] (ratio)--(chosen);
-\end{tikzpicture}}
+\begin{tikzpicture}[paper]
+\paneltitle{0}{2}{a}{因果注意力矩阵（示意）}
+\node[anchor=east] at (70,2) {$A_{\ell,h}$};
+\draw[subrule] (0,6)--(70,6);
+\draw[subrule] (74.1,0)--(74.1,82.5);
+\begin{scope}[shift={(12.5,15.7)},x=2.55mm,y=-2.55mm]
+% 顺序为指令，三个候选段，问题标题，问题正文，回答前缀。
+\foreach \r in {1,...,22}{
+  \fill[tile,fill=Tensor!21] (0,\r-1) rectangle (\r,\r);}
+\foreach \i in {1,...,21}{
+  \draw[white,line width=.36pt] (\i,\i)--(\i,22);}
+\draw[Line!65,line width=.37pt] (0,0) rectangle (22,22);
+\node[dimlabel,text=Ink!80] at (16,4.6) {$b>a$};
+\node[mathlabel,text=Ink!80] at (16,6.9) {$A_{\ell,h,a,b}=0$};
+% 两组查询行共享三段的正文列。虚线与实线在黑白打印时仍可区分。
+\foreach \start/\stop/\idx in {2/8/0,8/12/1,12/16/2}{
+  \pgfplotstablegetelem{\idx}{paragraph}\of{\exampledata}\let\pnum\pgfplotsretval
+  \draw[Ink,line width=.45pt] (\start+.13,-.34)--++(0,-.46)--(\stop-.13,-.80)--++(0,.46);
+  \node at ({.5*(\start+\stop)},-1.95) {$P_{\pnum}$};
+  \node[anchor=east] at (-.72,{.5*(\start+\stop)}) {$P_{\pnum}$};
+  \fill[Gate!35] (\start,16) rectangle (\stop,18);
+  \fill[Query!63] (\start,18) rectangle (\stop,21);
+  \foreach \row in {17,18,19,20}{
+    \draw[white,line width=.36pt] (\start,\row)--(\stop,\row);}
+  \pgfmathtruncatemacro{\last}{\stop-1}
+  \foreach \col in {\start,...,\last}{
+    \draw[white,line width=.36pt] (\col,16)--(\col,21);}
+  \draw[Green,line width=.58pt,dash pattern=on 1.6pt off .85pt]
+    (\start+.10,16.08) rectangle (\stop-.10,17.89);
+  \draw[Brown,line width=.6pt] (\start+.10,18.14) rectangle (\stop-.10,20.91);
+}
+\foreach \i in {2,8,12,16,18,21}{
+  \draw[Line!67,line width=.36pt] (0,\i)--(\i,\i)--(\i,22);}
+\node[dimlabel,anchor=east] at (-.72,1) {指令};
+\node[mathlabel,anchor=east,text=Green] at (-.72,17) {$R_0$};
+\node[mathlabel,anchor=east,text=Brown] at (-.72,19.5) {$R_q$};
+\node[dimlabel,anchor=east] at (-.72,21.7) {前缀};
+\draw[arr] (16.8,-.79)--(22,-.79);
+\node[dimlabel] at (19.4,-1.95) {键 $b$};
+\node[dimlabel] at (-2.6,-1.95) {查询 $a\!\downarrow$};
+\end{scope}
+\draw[Green,dash pattern=on 1.6pt off .8pt,fill=Gate!35,line width=.58pt] (1.5,77.2) rectangle (6.5,80.1);
+\node[anchor=west,dimlabel] at (8,78.65) {$R_0$\enspace\texttt{Question:}};
+\draw[Brown,fill=Query!63,line width=.58pt] (39,77.2) rectangle (44,80.1);
+\node[anchor=west,dimlabel] at (45.5,78.65) {$R_q$\enspace 问题正文};
 
+% 图 5b/c 与表 5 共同读取第 4 题原始分数。横轴分别为千分之一和无量纲对数比。
+\paneltitle{78}{2}{b}{两组查询的段内均值}
+\node[anchor=east] at (159,2) {$10^3 D(P,R)$};
+\draw[subrule] (78,6)--(159,6);
+\draw[Green,dash pattern=on 1.6pt off .8pt,fill=Gate!35,line width=.58pt] (85,8.3) rectangle (90,11);
+\node[dimlabel,anchor=west] at (91.5,9.65) {$b_P=D(P,R_0)$};
+\draw[Brown,fill=Query!63,line width=.58pt] (123,8.3) rectangle (128,11);
+\node[dimlabel,anchor=west] at (129.5,9.65) {$d_P=D(P,R_q)$};
+\paneltitle{78}{48.2}{c}{对数比值校准}
+\node[anchor=east] at (159,48.2) {$f_{\rm ratio}(P)=\ln(d_P/b_P)$};
+\draw[subrule] (78,52.2)--(159,52.2);
+\foreach \tick/\dlabel/\llabel in {0/0/0,1/0.5/0.25,2/1.0/0.50,3/1.5/0.75,4/2.0/1.00}{
+  \pgfmathsetmacro{\tickx}{90+13.5*\tick}
+  \draw[guide] (\tickx,13.3)--(\tickx,39.8);
+  \draw[guide] (\tickx,54.6)--(\tickx,77.2);
+  \node[dimlabel] at (\tickx,42.1) {$\dlabel$};
+  \node[dimlabel] at (\tickx,79.9) {$\llabel$};}
+\draw[Line,line width=.45pt] (90,13.3)--(90,39.8)--(144,39.8);
+\draw[Line,line width=.45pt] (90,54.6)--(90,77.2)--(144,77.2);
+\foreach \idx in {0,1,2}{
+  \pgfplotstablegetelem{\idx}{paragraph}\of{\exampledata}\let\pnum\pgfplotsretval
+  \pgfplotstablegetelem{\idx}{ref}\of{\exampledata}\let\bVal\pgfplotsretval
+  \pgfplotstablegetelem{\idx}{density}\of{\exampledata}\let\dVal\pgfplotsretval
+  \pgfplotstablegetelem{\idx}{lift}\of{\exampledata}\let\lVal\pgfplotsretval
+  \pgfplotstablegetelem{\idx}{bestdensity}\of{\exampledata}\let\bestD\pgfplotsretval
+  \pgfplotstablegetelem{\idx}{bestlift}\of{\exampledata}\let\bestL\pgfplotsretval
+  \pgfmathsetmacro{\by}{17.4+8.9*\idx}
+  \pgfmathsetmacro{\ly}{58.1+7.65*\idx}
+  \pgfmathsetmacro{\bx}{90+27*\bVal}
+  \pgfmathsetmacro{\dx}{90+27*\dVal}
+  \pgfmathsetmacro{\lx}{90+54*\lVal}
+  \node[anchor=east] at (87.7,\by) {$P_{\pnum}$};
+  \draw[Green,dash pattern=on 1.6pt off .8pt,fill=Gate!35,line width=.52pt]
+    (90,\by-3.17) rectangle (\bx,\by-.42);
+  \draw[Brown,fill=Query!63,line width=.48pt] (90,\by+.42) rectangle (\dx,\by+3.17);
+  \node[dimlabel,anchor=west,fill=white,text=Green] at (\bx+1.35,\by-1.88) {\bVal};
+  \node[dimlabel,anchor=west,fill=white,text=Brown] at (\dx+1.35,\by+1.88) {\ifnum\bestD=1\bfseries\fi\dVal};
+  \node[anchor=east] at (87.7,\ly) {$P_{\pnum}$};
+  \ifnum\bestL=1
+    \draw[Ink,line width=1pt] (90,\ly)--(\lx,\ly);
+    \fill[Ink] (\lx,\ly) circle (1.17mm);
+    \node[dimlabel,fill=white] at (119,\ly-2.9) {$\widehat{P}=P_{\pnum}$};
+  \else
+    \draw[Tensor!70,line width=.8pt] (90,\ly)--(\lx,\ly);
+    \draw[Tensor,fill=white,line width=.75pt] (\lx,\ly) circle (.93mm);
+  \fi
+  \node[anchor=west,dimlabel,fill=white,text=Ink] at (\lx+2.3,\ly) {\ifnum\bestL=1\bfseries\fi\lVal};
+}
+\end{tikzpicture}}
 
 \pgfplotsset{expaxis/.style={
     width=0.98\linewidth,height=54mm,axis lines=left,
