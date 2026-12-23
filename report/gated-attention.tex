@@ -1,31 +1,30 @@
 % !TeX program = xelatex
-% 在本文件所在目录执行两次 xelatex gated-attention.tex 即可生成报告。
+% 公开版在 report/ 中运行两次 xelatex gated-attention.tex。
+% 姓名和学号可由本机 student.local.tex 提供，公开版本默认留空。
 \documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
-\usepackage[left=24mm,right=24mm,top=21mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage[left=23mm,right=23mm,top=20mm,bottom=21mm,footskip=10.5mm]{geometry}
 \usepackage{amsmath,newtxmath,booktabs,caption,pgfplots}
 \usepackage[unicode,hidelinks]{hyperref}
 \pgfplotsset{compat=1.18}
 \setmainfont{TeX Gyre Termes}
 \setmonofont[Scale=0.9]{TeX Gyre Cursor}
 \urlstyle{same}
+\pdfstringdefDisableCommands{\def\quad{ }}
 \newcommand{\reporttitle}{门控注意力复现与多段落证据定位实验报告}
-% 在下方空括号内填写姓名和学号，留空时可打印后手写。
-\newcommand{\studentname}{}
-\newcommand{\studentid}{}
+\providecommand{\studentname}{}
+\providecommand{\studentid}{}
 \hypersetup{pdftitle={\reporttitle},pdfauthor={}}
 \ctexset{
  section={name={,},number=\arabic{section},format=\raggedright\heiti\zihao{3},
-   aftername=\quad,beforeskip=10pt,afterskip=5pt,afterindent=true},
+   aftername=\quad,beforeskip=11pt,afterskip=6pt,afterindent=true},
  subsection={format=\raggedright\heiti\zihao{4},aftername=\quad,
    beforeskip=8pt,afterskip=4pt,afterindent=true}}
-\linespread{1.24}
+\linespread{1.19}
 \setlength{\parindent}{2em}
 \setlength{\parskip}{1.5pt}
 \setlength{\intextsep}{7pt}
-\setlength{\abovedisplayskip}{6pt}
-\setlength{\belowdisplayskip}{6pt}
-\renewcommand{\arraystretch}{1.13}
-\captionsetup{hypcap=false,font=small,labelsep=quad,skip=4pt}
+\renewcommand{\arraystretch}{1.12}
+\captionsetup{hypcap=false,font=small,labelfont=bf,labelsep=quad,skip=4pt}
 \captionsetup[table]{position=top}
 \raggedbottom
 \DeclareMathOperator{\rms}{RMSNorm}
@@ -34,213 +33,299 @@
 \DeclareMathOperator{\concat}{Concat}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\trans}{^{\mathsf T}}
-% 图 1 的数据取自 results/attention/by_layer.csv 的 excluding_self 列，单位为百分比。
-\pgfplotstableread[row sep=\\]{
-layer base head elem\\
-1 3.094688 5.074413 4.601071\\
-2 10.485773 5.767832 8.102613\\
-3 14.737271 6.586148 7.594972\\
-4 21.291305 6.537533 5.126237\\
-5 17.018983 12.691628 5.691729\\
-6 14.737265 13.356619 7.806003\\
-7 14.780491 20.581931 8.931830\\
-8 56.441197 14.641789 7.066628\\
-9 67.398249 18.837083 7.360171\\
-10 59.063582 27.796801 6.502968\\
-11 47.385114 23.274912 7.459693\\
-12 55.450389 16.209519 9.313654\\
-13 50.608803 17.728818 14.269995\\
-14 61.331605 20.518333 14.406389\\
-15 53.259802 15.623473 10.996983\\
-16 53.993001 21.106890 8.907767\\
-17 62.242356 27.355693 9.701139\\
-18 62.075654 17.738153 12.779258\\
-19 67.763603 15.638427 9.625838\\
-20 58.802672 9.385095 5.938389\\
-21 72.145596 8.507579 7.946174\\
-22 82.594539 11.359892 12.617516\\
-23 76.290237 5.835801 6.072163\\
-24 79.828450 7.500734 6.655025\\
-25 84.883088 8.644301 6.245851\\
-26 76.626359 7.747240 5.984249\\
-27 77.803523 8.578951 3.316375\\
-28 83.537482 4.288003 1.421205\\
-}\layerdata
+\newcommand{\reportfigure}[2]{\par\smallskip\noindent
+  \begin{minipage}{\linewidth}\centering#1\par\captionof{figure}{#2}\end{minipage}\par\smallskip}
+\newenvironment{resulttable}[1]{\par\smallskip\noindent\begin{minipage}{\linewidth}
+  \centering\small\setlength{\tabcolsep}{3pt}\captionof{table}{#1}}{\end{minipage}\par\smallskip}
+\input{experiment-data.tex}
+\input{figures.tex}
 \begin{document}
 \pagestyle{plain}
+\fontsize{11.5pt}{14.6pt}\selectfont
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+
 {\centering
 {\heiti\zihao{2}\reporttitle\par}
 \vspace{5pt}
 姓名\enspace\underline{\makebox[36mm][c]{\strut\studentname}}\qquad
 学号\enspace\underline{\makebox[48mm][c]{\strut\studentid}}\par
 \vspace{3pt}
-{\small GitHub 项目地址\quad\url{https://github.com/rtwdgit/machine_learning_project}\par}
+{\small GitHub 地址\quad\url{https://github.com/rtwdgit/machine_learning_project}\par}
 }
 
+\section{实验目标与原论文方法}
+\subsection{研究问题}
 
-\section{问题背景与定义}
+本次复现 Qiu 等发表于 NeurIPS 2025（\href{https://www.ccf.org.cn/Academic_Evaluation/AI/}{CCF-A}）的论文
+\href{https://proceedings.neurips.cc/paper_files/paper/2025/file/904e89bb4e632e75fb47f093b620b257-Paper-Conference.pdf}{\textit{Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free}}。
 
-本次复现选取 Qiu 等发表于 NeurIPS 2025（CCF-A）的论文
-\href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/904e89bb4e632e75fb47f093b620b257-Abstract-Conference.html}{\textit{Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free}}。
+语言模型把文本切分成词元。每个注意力头根据当前位置的查询向量给可见词元打分，得到总和为 1 的注意力权重，再按权重读取各词元的值向量。即使开头的词元与当前内容关系很小，许多注意力头仍会把较大权重分给它。这种现象称为\textbf{注意力汇聚}。
 
-语言模型把文本切分为词元。每个位置读取前文时，常把较大权重分给第一个词元，即使它与当前问题关系很小。原论文将这一现象称为注意力汇聚，并在注意力头的输出端加入可学习的门，调节各头传给后续计算的信息量。
+本报告检验两个问题。第一，加入门控后，首词元得到的平均注意力会下降多少？第二，当问题的答案藏在三个候选段落之一时，首词元权重较低的模型能否在段落换序后仍选对证据？前者测量模型内部的权重，后者按选中的原段号判分。
 
-本报告先测量后续位置分给首词元的平均注意力，检验门控能否减弱汇聚。再给模型一个问题和同一篇文章的三个段落，要求选出包含答案的段落。通过轮换三个段落的位置，检验首词元权重较低的模型能否更稳定地选对证据。
+\subsection{门控加在什么位置}
 
-\section{算法原理}
-\subsection{注意力权重的计算}
+原论文比较了五个放置门控的位置，包括查询、键和值各自的投影之后，注意力加权求和之后，以及最终输出投影之后。图 1 展示本次复现的 G1 方案。每个头先从前文读出向量 $Y_h$，再由当前位置的输入生成门值 $G_h$，控制哪些信息进入后续计算。
 
-以下按\href{https://huggingface.co/QwQZh/gated_attention/tree/aad415c45ec6b4fa727ef3ff3f4e9f62f958d49b}{作者公开模型的实现}说明。设一层的输入为 $H\in\R^{T\times2048}$，$T$ 为词元数，每行代表一个位置。先对每行做 RMSNorm 均方根归一化，再用无偏置线性投影得到查询与门控的联合输出 $U$、键 $K^0$ 和值 $V$，
+\reportfigure{\originalframework}{原论文 G1 门控在公开模型一层中的计算流程。依据原文图 1、式（5）与作者代码重绘。}
+
+作者将性能改善与门控引入的非线性和稀疏输出联系起来。接近 0 的门值会抑制对应通道，接近 1 的门值则保留原有输出。原文表 4 中，逐元素门控将测试困惑度从 6.026 降到 5.761。困惑度反映对后续词元的预测不确定性，证据选择能力仍需独立检验。
+
+\newpage
+\section{门控注意力的具体计算}
+
+维度取自\href{https://huggingface.co/QwQZh/gated_attention/tree/aad415c45ec6b4fa727ef3ff3f4e9f62f958d49b}{作者三套公开权重及实现（版本 \texttt{aad415c}）}。省略批次维度，设词元数为 $T$，输入为 $H\in\R^{T\times2048}$。各线性投影均无偏置。
+
+\subsection{分组查询与位置编码}
+先做 RMSNorm 均方根归一化，各处稳定项均为 $10^{-6}$。查询与门控共用一次投影，
 \[
-X=\rms_1(H),\quad U=XW_{qg},\quad K^0=XW_k,\quad V=XW_v .
+X=\rms_1(H),\qquad U=XW_{qg},\qquad K^0=XW_k,\qquad V=XW_v .
 \]
-所有 RMSNorm 的稳定项均为 $10^{-6}$。$K^0,V$ 各有 1024 列，重排为 8 个头，每头 128 维。$U$ 按键值头分为 8 组，每组前 256 维拆为两个查询头，其余为门控输入。无门控、逐头门控和逐元素门控的每组剩余维度分别为 0、2、256，故 $U$ 的总宽度依次为 2048、2064、4096。
+键和值各为 $T\times1024$，重排为 8 个头。$U$ 分成 8 组，每组前 256 维拆成两个 128 维查询头，其余给门控。查询头 $h$ 使用第 $g=\lceil h/2\rceil$ 组键值，$h$ 从 1 开始。
 
-第 $h$ 个查询头使用第 $g=\lceil h/2\rceil$ 组的键和值，$h$ 从 1 开始。对查询和键的每个 128 维向量做 RMSNorm 均方根归一化，再施加旋转位置编码，
+\begin{resulttable}{三种模型的实际投影宽度与每头门值形状}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+模型 & $U$ 的列数 & 每组门控通道数 & 每头门值形状 & 前馈宽度 $m$\\
+\midrule
+无门控 & 2048 & 0 & 无 & 6144\\
+逐头门控 & 2064 & 2 & $T\times1$ & 6144\\
+逐元素门控 & 4096 & 256 & $T\times128$ & 5504\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+对查询头和键头的 128 维向量做 RMSNorm 均方根归一化，再施加旋转位置编码，
 \[
  Q_h=\rope(\rms_Q(Q_h^0)),\qquad K_g=\rope(\rms_K(K_g^0)).
 \]
-位置 $t$ 从 0 开始。对输入向量 $u$ 的第 $i$ 和 $i+64$ 个通道，取 $i=0,\ldots,63$，按角度 $\theta=t/(10^6)^{2i/128}$ 旋转，得到输出向量 $v$ 的对应分量，
+位置 $t$ 从 0 开始。对向量 $u$ 的第 $i$ 和 $i+64$ 个通道，取 $i=0,\ldots,63$，按角度 $\theta=t/(10^6)^{2i/128}$ 旋转，得到输出 $v$ 的对应分量，
 \[
-v_i=u_i\cos\theta-u_{i+64}\sin\theta,\qquad
-v_{i+64}=u_i\sin\theta+u_{i+64}\cos\theta .
+v_i=u_i\cos\theta-u_{i+64}\sin\theta,\qquad v_{i+64}=u_i\sin\theta+u_{i+64}\cos\theta .
 \]
-计算查询与键的点积，按头维度的平方根缩放。对查询位置 $a$、键位置 $b$，因果掩码 $M_{ab}$ 在 $b>a$ 时为 $-\infty$，其余为 0。沿键位置做 softmax，再对值向量加权求和，
+
+\subsection{因果注意力与输出门控}
+先计算查询和键的点积。设 $a$ 是查询位置，$b$ 是键位置，二者从 1 开始。因果掩码 $M_{ab}$ 在 $b>a$ 时为 $-\infty$，其余为 0。缩放点积并加掩码，沿键位置做 softmax，再加权求和，
 \[
-L_h=Q_hK_g\trans,\quad S_h=\frac{L_h}{\sqrt{128}}+M,\quad
-A_{h,a,b}=\frac{\exp S_{h,a,b}}{\sum_{j=1}^{T}\exp S_{h,a,j}},\quad
-Y_{h,a,:}=\sum_{b=1}^{T} A_{h,a,b} V_{g,b,:}.
+ L_h=Q_hK_g\trans,\quad S_h=\frac{L_h}{\sqrt{128}}+M,\quad
+ A_{h,a,b}=\frac{\exp S_{h,a,b}}{\sum_{j=1}^{T}\exp S_{h,a,j}},\quad
+ Y_{h,a,:}=\sum_{b=1}^{T} A_{h,a,b}V_{g,b,:}.
 \]
-$A_h$ 是 $T\times T$ 的注意力矩阵，其第一列记录分给首词元的权重。$Y_h$ 是该头的输出，共 $T$ 行、128 列。
-
-
-\newpage
-\subsection{门控与前馈网络}
-
-原论文式（5）给出乘性门控 $Y'=Y\odot\sigma(XW_\theta)$。本次采用原文的 G1 位置，即在各头完成加权求和后、拼接之前使用 Sigmoid 门。记从 $U$ 中拆出的第 $h$ 个头的门控输入为 $B_h$，$\odot$ 表示对应元素相乘。按代码计算，
+$A_h\in\R^{T\times T}$ 的第一列记录首词元权重。原论文式（5）为 $Y'=Y\odot\sigma(XW_\theta)$。将 $U$ 中分给第 $h$ 个头的门控输入记为 $B_h$，按代码展开，
 \[
 \sigma(z)=\frac{1}{1+\exp(-z)},\quad G_h=\sigma(B_h),\quad
 Y'_h=Y_h\odot G_h,\quad Z=H+\concat(Y'_1,\ldots,Y'_{16})W_o .
 \]
-逐头门控在每个位置生成一个标量，由该头的 128 个通道共用。逐元素门控为每个通道分别生成门值。无门控时取 $Y'_h=Y_h$。将 16 个头沿特征维拼接，用 $2048\times2048$ 的矩阵 $W_o$ 投影后与输入作残差连接。门控作用于 $Y_h$，通过后续层影响注意力分布，因此测量同层的 $A_h$ 时不乘门值。
+$\odot$ 表示逐元素相乘。逐头门值广播到 128 维，逐元素门值按通道分别计算。无门控时 $Y'_h=Y_h$。沿特征维拼接 16 个头，经 $2048\times2048$ 的 $W_o$ 投影后与 $H$ 作残差连接。
 
-对 $Z$ 做第二次 RMSNorm 均方根归一化，再经过 SwiGLU 前馈网络，
+\subsection{前馈网络与层间传递}
+对 $Z$ 做第二次 RMSNorm 均方根归一化，再通过 SwiGLU 前馈网络，
 \[
-\begin{aligned}
-\widetilde Z &=\rms_2(Z),\qquad \silu(x)=x\sigma(x),\\
-F&=\silu(\widetilde ZW_1)\odot(\widetilde ZW_2),\qquad H_{\rm out}=Z+FW_3 .
-\end{aligned}
+\widetilde Z=\rms_2(Z),\quad F=\silu(\widetilde ZW_1)\odot(\widetilde ZW_2),\quad H_{\rm out}=Z+FW_3 .
 \]
-两路无偏置线性投影 $W_1,W_2\in\R^{2048\times m}$，$W_3\in\R^{m\times2048}$ 将结果投影回 2048 维。无门控与逐头门控的 $m=6144$，逐元素门控的 $m=5504$。共 28 层，每层输出作为下一层的输入。
-
-\section{原论文部分实验复现}
-
-原文图 2 和表 4 使用 24 层混合专家模型。本次运行作者公开的三套约 17 亿参数的 28 层稠密模型，比较首词元权重的变化方向和排序。固定随机种子 2025，从 \href{https://rajpurkar.github.io/SQuAD-explorer/}{SQuAD 1.1 开发集}的 48 篇文章中轮流抽取 60 个不同自然段，每段取前 64 个词元。在 CPU 上用 FP32 精度推理，所有模型使用相同输入。
-
-记 $A_{\ell,h,a,1}$ 为第 $\ell$ 层第 $h$ 个头在位置 $a$ 分给首词元的权重。首行只能看自身，权重恒为 1。主结果排除该行，先按下式计算每段的权重 $s$，再对 60 段等权平均，
-\[
-s=\frac{1}{28\times16\times63}
-\sum_{\ell=1}^{28}\sum_{h=1}^{16}\sum_{a=2}^{64}A_{\ell,h,a,1}.
-\]
-\begin{center}
-\captionof{table}{三种模型的首词元平均注意力权重}
-\begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-模型 & 原论文表 4 & 复现排除首行 & 复现保留首行\\
-\midrule
-无门控 & 46.7\% & 53.06\% & 53.79\%\\
-逐头门控 & 7.3\% & 13.53\% & 14.88\%\\
-逐元素门控 & 4.8\% & 7.94\% & 9.38\%\\
-\bottomrule
-\end{tabular*}
-\end{center}
-相对无门控模型，逐头门控和逐元素门控的平均权重分别下降 39.53 和 45.12 个百分点。60 个段落的跨层均值均呈现原论文的排序。模型结构和评测文本有差异，本次实验只复现了变化趋势。
-
+其中 $\silu(x)=x\sigma(x)$，$W_1,W_2\in\R^{2048\times m}$，$W_3\in\R^{m\times2048}$。共 28 层。门控改变下一层输入，同层 $A_h$ 在乘门值前已形成。
 
 \newpage
-\begin{center}
-\begin{tikzpicture}
-\begin{axis}[width=0.94\linewidth,height=50mm,xmin=1,xmax=28,ymin=0,ymax=90,
-    xtick={1,4,8,12,16,20,24,28},ytick={0,20,40,60,80},
-    xlabel={解码层序号},ylabel={首词元权重（\%）},
-    tick label style={font=\small},label style={font=\small},
-    axis lines=left,tick align=outside,axis line style={black!70},
-    ymajorgrids,grid style={black!15,very thin},
-    legend style={draw=none,font=\small,at={(0.5,1.02)},
-    anchor=south,legend columns=-1,column sep=12pt,inner sep=1pt},
-    mark size=1.5pt]
-\addplot[black,mark=*,line width=.8pt] table[x=layer,y=base]{\layerdata};
-\addplot[black!70,dashed,mark=square*,line width=.8pt] table[x=layer,y=head]{\layerdata};
-\addplot[black!80,densely dotted,mark=triangle*,mark size=2pt,line width=.9pt] table[x=layer,y=elem]{\layerdata};
-\legend{无门控,逐头门控,逐元素门控}
-\end{axis}
-\end{tikzpicture}
-\captionof{figure}{各层分给首词元的平均注意力权重（60 个自然段，排除首行）}
-\end{center}
+\section{实验一\quad 复现首词元注意力汇聚}
 
-图 1 中，无门控模型在第 1 层的首词元权重为 3.09\%，低于两种门控模型，到第 25 层升至 84.88\%。跨层均值的排序并不适用于每一层。
 
-\section{自主实验与方法改进}
-\subsection{三段证据定位任务}
+原论文图 2 和表 4 使用 24 层混合专家模型。这里运行三套约 17 亿参数的 28 层稠密模型，采用 CPU 和 FP32 精度，不重新训练。固定种子 2025，从 \href{https://rajpurkar.github.io/SQuAD-explorer/}{SQuAD 1.1 开发集}的 48 篇文章轮流抽取 60 个不同自然段，每段使用开头 64 个词元。
 
-从 SQuAD 1.1 开发集抽取 30 篇文章，每篇两题。每题包括一个含答案的原段和两个来自同一文章、与问题共享实词的干扰段。段落长度为 25 至 128 个词元。初筛要求至少三条人工标注的答案一致。推理前由 Agent 逐题核对，替换 8 道存在歧义或标注问题的题目，最终 180 个段落互不重复。
-
-每题按原顺序、左移一段、左移两段排列，使正确段在首、中、末各出现一次。位置对应的字母在题内固定，六种字母排列各分配给 10 题。每套模型作 180 次选择，命中率为选对原段的次数除以选择总次数。
-
-\subsection{直接选段与位置表现}
-
-输入依次为选择指令、带字母的三段文字、问题标题、问题正文和回答前缀。对第 28 层末位置的向量做最终 RMSNorm 均方根归一化，与共享词嵌入矩阵 $E\in\R^{152064\times2048}$ 中对应的字母向量做内积，
+记 $A_{\ell,h,a,1}$ 为第 $\ell$ 层第 $h$ 个头从位置 $a$ 分给首词元的权重。首行只能看自身，因此主指标排除首行。每段先取平均，再对 60 段等权平均，
 \[
- z_c=\rms_f(H^{(28)}_{T,:})\bigl(E_{\mathrm{id}(c),:}\bigr)\trans,\qquad c\in\{\mathrm{A,B,C}\}.
+ s=\frac{1}{28\times16\times63}
+ \sum_{\ell=1}^{28}\sum_{h=1}^{16}\sum_{a=2}^{64} A_{\ell,h,a,1},\qquad
+ \bar s=\frac{1}{60}\sum_{i=1}^{60}s_i .
 \]
-取最高分字母对应的段落，按原段号核查三次是否均选对。
-\begin{center}
-\captionof{table}{直接选段的命中次数与命中率}
-\begin{tabular*}{0.98\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+
+\begin{resulttable}{首词元注意力权重（\%）。最小值和最大值按单段跨层均值计算，排除首行}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-模型 & 首段 & 中段 & 末段 & 总命中率 & 三次均选对\\
+模型 & 原文表 4 & 复现排除首行 & 复现保留首行 & 最小值 & 最大值\\
 \midrule
-无门控 & 53/60 & 21/60 & 37/60 & 61.67\% & 11/60\\
-逐头门控 & 56/60 & 24/60 & 41/60 & 67.22\% & 16/60\\
-逐元素门控 & 46/60 & 27/60 & 48/60 & 67.22\% & 19/60\\
+\sinkrows
 \bottomrule
 \end{tabular*}
-\end{center}
+\end{resulttable}
 
+相对无门控，逐头和逐元素门控分别降低 39.53 和 45.12 个百分点。60 段的跨层均值均为无门控最高、逐元素最低。模型和语料不同，复现结论限于变化方向与排序。
+
+\reportfigure{\layerplot}{各层首词元权重。每点汇总 60 段，线型与标记区分三种模型。}
+
+第 1 层的无门控权重仅为 3.09\%，低于另外两套模型。到第 25 层，该值升至 84.88\%。可见平均权重的差距主要来自较深的层。
+
+
+\reportfigure{\demoplot}{作者示例句第 21 层的 16 头均值。行是查询位置，列是被关注位置，深色表示权重高。}
+
+作者示例句 \textit{Sparse gating mechanism mitigates attention sink.} 分为 8 个词元。图 3 第一列去掉首行后的均值分别为 86.03\%、20.99\%、29.31\%。对照作者第 1、7、21、28 层的 12 张热图，768 个格心中有 765 个同色，另 3 个的颜色通道值最多相差 1。颜色只能核验色阶。
 
 \newpage
-三套模型在证据居中时的命中率均最低。两种门控模型均选对 121 次。证据在首段时，逐头门控多选对 10 次，证据在中段和末段时，逐元素门控分别多选对 3 次和 7 次。可见首词元权重最低的模型并未在每个位置都取得最高命中率。
+\section{实验二\quad 证据换序后，模型还能选对吗}
+\subsection{任务与数据构造}
+从 SQuAD 1.1 开发集抽取 30 篇文章，每篇两题。每题从同一篇文章中选一个含答案的证据段和两个与问题共享实词的干扰段。保留 25 至 128 个词元的完整段落。初筛要求至少三条人工标注经统一大小写、去除标点和多余空格后答案一致。
 
-\subsection{改进方法与对照实验}
+推理前由 Agent 逐题核查，替换 8 道有歧义或标注问题的题目。最终 180 个段落不重复，每题的标准答案词串仅出现在正确段。每题保留原顺序，再分别循环左移一段、两段。题内各位置的字母保持固定，六种字母排列各分配给 10 道题。每个“正确位置与正确字母”组合均出现 20 次。每题只测三种顺序，位置、字母和干扰段一起变化，无法把差异单独归因于其中一个因素。
 
-借鉴 \href{https://proceedings.iclr.cc/paper_files/paper/2025/file/b5b1890a7c1a79fe9b32b0f442347089-Paper-Conference.pdf}{Chen 等（ICLR 2025）的注意力排序方法}，本实验比较模型读问题前后分给各段的注意力。改进点是用同一条输入中的标题 \texttt{Question:} 作为参照，无需再次推理。
-
-设 $P$ 为候选段正文的词元位置集合，$R$ 为查询位置集合。对 28 层、16 个头、查询位置和段内词元等权平均，得到每个候选词元平均获得的注意力
+\subsection{直接根据模型输出选段}
+提示由选择指令、三段文字、问题标题、问题正文和回答前缀构成，长度为 236 至 429 个词元。取第 28 层最后一个位置的向量，做最终 RMSNorm 均方根归一化，与共享词嵌入矩阵 $E\in\R^{152064\times2048}$ 中对应的字母行做内积，
 \[
-D(P,R)=\frac{1}{28\times16\times |R|\times |P|}
+ z_c=\rms_f(H^{(28)}_{T,:})\bigl(E_{\mathrm{id}(c),:}\bigr)\trans,\qquad c\in\{\mathrm A,\mathrm B,\mathrm C\}.
+\]
+将得分最高的字母映射回原段号。预测段号与标准段号相同记 1 分，否则记 0 分。每个模型共作 $60\times3=180$ 次选择。表 3 的首词元来自提示指令，与实验一的自然段开头不同。“改选”指同题三次预测中至少选了两个不同的原段。
+
+\begin{resulttable}{三套模型在完整选段提示上的表现}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+模型 & 首词元权重 & 选对次数 & 命中率 & 三次均正确 & 改选题数\\
+\midrule
+\directrows
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\reportfigure{\positionplot}{按正确证据所在位置比较直接选段表现。每个位置都覆盖同样的 60 道题。}
+
+两种门控模型均选对 121 次。证据在首段时，逐头门控比逐元素门控多答对 10 题，在中段和末段却分别少答对 3 题和 7 题。两者的总分相同，位置表现并不相同。
+
+三种模型在中段均表现最差。逐元素门控把首词元权重降至 2.47\%，但证据在首段时仍比无门控少答对 7 题。仅凭首词元权重无法推断某个位置的命中率。
+
+\newpage
+\section{改进方法\quad 用提问前后的注意力变化选段}
+\subsection{改进动机与方法框架}
+
+直接选字母要求模型先找到证据，再把段落对应到一个字母。三个字母分别作为正确答案出现 60 次，但无门控模型分别选了 60、80、40 次。为减少对字母输出的依赖，本实验直接从问题指向各段的注意力中读取证据分数。
+
+\href{https://proceedings.iclr.cc/paper_files/paper/2025/file/b5b1890a7c1a79fe9b32b0f442347089-Paper-Conference.pdf}{Chen 等在 ICLR 2025 提出的 ICR 方法}用无实质内容的查询 \texttt{N/A} 估计背景注意力，在词元层面做差后汇总。本实验利用因果掩码，在同一条输入中取 \texttt{Question:} 标题作参照，先求段内均值再比较相对增幅。这样只需读一次完整提示。
+
+\reportfigure{\improvedframework}{本项目设计的证据评分流程。两组读数对应同一次前向计算中不同的查询行。}
+
+\subsection{从注意力矩阵得到每一段的分数}
+
+设 $P$ 为某个候选段的正文位置集合，不计段落标题和分隔符。$R$ 是发起查询的位置集合。对 28 层、16 个头、查询位置和段内词元取等权平均，
+\[
+D(P,R)=\frac{1}{28\times16\times|R|\times|P|}
 \sum_{\ell=1}^{28}\sum_{h=1}^{16}\sum_{a\in R}\sum_{b\in P}A_{\ell,h,a,b}.
 \]
-记问题正文的位置集合为 $R_q$，标题的位置集合为 $R_0$，令 $d_P=D(P,R_q)$、$b_P=D(P,R_0)$。因果掩码使标题还看不到问题正文。对照组直接按 $d_P$ 排序，改进方法按相对增幅排序。首轮实验后，另用原有读数增加绝对增量对照，
+除以 $|P|$ 可避免长段仅因求和项更多就得到更高分。令 $R_0$ 为标题的词元位置，$R_q$ 为问题正文的位置，分别取 $b_P=D(P,R_0)$ 和 $d_P=D(P,R_q)$。在标题行，模型已看过三段文字，还不能看到问题正文。
+
+先用 $d_P$ 作为未校准的对照。确认 $d_P,b_P$ 均为正数后，计算两种分数，
 \[
- f_{\rm ratio}(P)=\ln\frac{d_P}{b_P},\qquad f_{\rm diff}(P)=d_P-b_P .
+ f_{\mathrm{ratio}}(P)=\ln(d_P/b_P),\qquad
+ f_{\mathrm{diff}}(P)=d_P-b_P .
 \]
-各方法均选择得分最高的段落。表 3 汇总三套模型的选择，每个证据位置共 180 次。
-\begin{center}
-\captionof{table}{不同评分方法的证据定位结果}
-\begin{tabular*}{0.98\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+每次选取分数最大的段落，并列时取较小原段号。比值法强调相对增幅，取对数不改变单次排序。差值法关注绝对增量，属于首轮实验后追加的对照。两种规则复用同一批读数，不修改模型权重。
+
+这两种方法要求取得模型内部的注意力矩阵。实际程序逐层读取标题行与问题行，在该层汇总后释放矩阵。只提供生成文本或字母分数的接口无法直接使用这种校准。
+
+\newpage
+\section{用真实题目检验评分规则}
+\subsection{第 4 题为什么会改选}
+
+第 4 题询问英格兰的诺曼式建筑之后出现了哪种建筑风格。原文第 39 段明确给出 \textit{Early Gothic}。第 38 段也介绍诺曼式建筑，第 24 段谈到王位争夺。本题三个位置的字母固定为 C、B、A。表 4 记录无门控模型的三次直接选择。
+
+\begin{resulttable}{只改变段落顺序时，无门控模型的预测变化}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-评分方法 & 首段命中 & 中段命中 & 末段命中 & 总命中 & 命中率\\
+顺序 & 首段 C & 中段 B & 末段 A & 正确字母 & 预测字母 & 所选原段\\
 \midrule
-直接选字母 & 155 & 72 & 126 & 353/540 & 65.37\%\\
-问题正文注意力 & 163 & 145 & 179 & 487/540 & 90.19\%\\
-比值校准 & 177 & 176 & 162 & 515/540 & 95.37\%\\
-差值校准 & 176 & 172 & 176 & 524/540 & 97.04\%\\
+\orderrows
 \bottomrule
 \end{tabular*}
-\end{center}
-比值校准相对问题正文注意力纠正了首段 14 次、中段 31 次错误，但在末段把原本正确的 17 次选错，合计多选对 28 次。先按题计算命中率差，再按文章有放回重采样 10\,000 次。比值校准的提升为 5.19 个百分点，95\% 置信区间为 $[2.04,8.70]$。差值校准比比值校准高 1.67 个百分点，对应区间为 $[-0.56,3.89]$，包含零，尚不能确认差值法稳定占优。
+\end{resulttable}
 
-\section{实验结论}
+左移后，模型仍选 A，实际选中的是第 38 段。表 5 用同一批读数检查得分变化。
 
-门控降低了首词元平均注意力，但模型仍容易漏选中段。以提问前的注意力作参照，提高了这 60 道题的总体命中率，代价是比值法在末段出现更多错误。实验仅评估证据定位，未检验模型生成答案的正确率。
+\begin{resulttable}{第 4 题的校准计算。每种顺序下，各评分列的最高分加粗，排序使用未舍入值}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+顺序 & 字母 & 原段号 & $10^3 b_P$ & $10^3 d_P$ & $\ln(d_P/b_P)$ & $10^3(d_P-b_P)$\\
+\midrule
+\examplerows
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\textbf{证据在中段时，比值校准纠正错误。}第 38 段的问题注意力为 $1.966\times10^{-3}$，高于第 39 段的 $1.668\times10^{-3}$。但第 38 段在标题处的权重也较高。用各自的标题值作参照，第 39 段的权重增长到原来的约 2.71 倍，第 38 段约为 1.86 倍，正确段由此排到第一。
+
+\textbf{证据在末段时，比值校准引入错误。}原顺序中，第 39 段获得最多的问题注意力，但它的标题权重也大。取对数比值后，第 38 段以 0.703 超过第 39 段的 0.670。差值法保留了第 39 段较大的绝对增量，在这两次排列中都选对。
+
+\subsection{全部问题上的方法对照}
+
+\begin{resulttable}{每次输入独立选段。各模型列为 180 次选择中的命中数}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+评分方法 & 无门控 & 逐头门控 & 逐元素门控 & 总命中 & 命中率\\
+\midrule
+\scorerows
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+从直接选字母改成按问题注意力排序，净增 134 次命中，提升 24.81 个百分点。比值校准在此基础上再增加 28 次命中。大部分提升来自评分依据的改变。
+
+\newpage
+\section{校准收益来自哪些位置}
+\subsection{逐次配对，区分纠正与新增的错误}
+
+将同一模型、同一题目、同一排列的两种预测配成一对。原来错、后来对记为纠正一次，原来对、后来错记为新增错误一次。每个正确位置有 60 道题、3 套模型，共 180 次选择。净增命中数等于纠正次数减去新增错误次数。
+
+\begin{resulttable}{按证据位置分解命中数变化。比值法与问题注意力比较，差值法与比值法比较}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+改用方法 & 证据位置 & 原命中 & 新命中 & 纠正 & 新增错误 & 净增命中\\
+\midrule
+\changerows
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+比值校准纠正了首段 14 次、中段 31 次错误，新增的 17 次错误全部发生在末段。仅凭标题评分时，模型在末段命中 177/180 次，在首段和中段合计只命中 1/360 次。这说明用作分母的参照本身对位置十分敏感。
+
+把比值换成差值后，模型在末段多选对 14 次，但在首段和中段共损失 5 次。差值法总共多选对 9 次，改善主要来自末段。由于问题正文和标题到候选段的距离不同，注意力的变化不能完全归因于问题语义。
+
+\subsection{文章级配对重采样}
+
+540 次选择来自 30 篇文章的 60 道题。同题的三种排列和三套模型共享原文。若把这些选择全部视为独立样本，就会忽略相关性。为此，每次有放回抽取 30 篇文章，每篇连同两道题和对应的全部预测一起抽取。固定种子 20251213，重复 10\,000 次，取命中率差的第 2.5 与 97.5 百分位作为 95\% 置信区间。
+
+\reportfigure{\effectplot}{按文章配对的命中率差（百分点）。点为估计值，横线为 95\% 区间，虚线表示无差异。}
+
+比值法相对问题注意力的总体提升为 5.19 个百分点，区间为 $[2.04,8.70]$。差值法相对比值法提升 1.67 个百分点，区间为 $[-0.56,3.89]$，仍包含零。后者是追加对照，各位置的区间也未作多重比较校正，现有结果不足以认定差值法稳定占优。
+
+\newpage
+\section{换序稳定性与实验结论}
+\subsection{同一题连续三次能否选对}
+
+同一模型对同一题的三次选择算一组，共 180 组。固定选错同一段也不会改选。
+
+\reportfigure{\stabilityplot}{每种方法的三次全对组数与发生改选的组数。横轴单位为组，每项的分母均为 180。}
+
+比值法有 162 组三次全对，15 组改选，3 组始终选错。后 3 组都来自第 36 题，问“不收学费的私立学校叫什么”。三套模型都选了介绍学费和奖学金的第 1 段，只有第 2 段写出了 \textit{tuition-free}。主题相关的段落可能缺少问题所需的具体事实。
+
+\subsection{增加推理次数是否值得}
+
+设 $f(P\mid\pi_r)$ 为原段 $P$ 在第 $r$ 种排列下的分数。按原段号对齐后，每题只选一次，
+\[
+ \bar f(P)=\frac{1}{3}\sum_{r=0}^{2} f(P\mid\pi_r),\qquad
+ \widehat P=\underset{P}{\arg\max}\;\bar f(P).
+\]
+\begin{resulttable}{按原段号对齐后取三序平均。各模型列为 60 道题中的命中数}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+评分方法 & 无门控 & 逐头门控 & 逐元素门控 & 总命中 & 命中率\\
+\midrule
+\averagerows
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+三序平均需处理三种输入，比值法每套模型命中 59/60 题。按词频和文档频率检索的 BM25 无需运行模型，命中 55/60 题。二者相差 6.67 个百分点，95\% 区间为 $[0,15.00]$。若只处理一种顺序，标题校准可以直接复用当次注意力。
+
+\subsection{结论与局限}
+
+门控降低了首词元的平均权重。两种门控直接选段均提升 5.56 个百分点，逐头和逐元素门控的 95\% 区间分别为 $[-0.56,11.11]$ 和 $[-0.56,11.67]$。两者均包含零，且逐元素模型还改变了前馈宽度，尚不能确认门控本身能稳定改善选段。
+
+比值校准在中段收益最大，在末段有损失。60 道题经过长度和标注一致性筛选，实验只测量三段证据定位，尚不能推断长文问答中最终答案的正确率。
 \end{document}

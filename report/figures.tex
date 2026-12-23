@@ -1,0 +1,181 @@
+% 两张框架图均以毫米为坐标单位，主路径用深色，门控或校准分支用青色。
+\definecolor{Ink}{HTML}{203853}
+\definecolor{Green}{HTML}{00675D}
+\definecolor{Brown}{HTML}{99441C}
+\definecolor{Line}{HTML}{72879A}
+\definecolor{Pale}{HTML}{F0F4F7}
+\usetikzlibrary{arrows.meta,calc}
+\tikzset{
+  flow/.style={x=1mm,y=-1mm,>=Latex,font=\fontsize{10.2pt}{12.4pt}\selectfont,
+    every node/.style={text=Ink,align=center,inner sep=1pt}},
+  step/.style={draw=Line,fill=Pale,line width=.5pt,rounded corners=1.3pt,
+    minimum width=#1,minimum height=11mm,inner xsep=2pt},
+  high/.style={fill=Green!7,draw=Green,text=Green,line width=.8pt},
+  warm/.style={fill=Brown!6,draw=Brown,text=Brown,line width=.65pt},
+  lead/.style={draw=Ink,line width=.72pt,-{Latex[length=1.9mm,width=1.5mm]}},
+  signal/.style={lead,draw=Green,line width=.93pt},
+  aside/.style={font=\fontsize{9pt}{11pt}\selectfont,fill=white,inner xsep=1pt}}
+\newcommand{\originalframework}{%
+\begin{tikzpicture}[flow]
+\node[step=22mm] (H) at (11,0) {层输入 $H$\\$T\times2048$};
+\node[step=45mm] (X) at (52,0) {$X=\rms_1(H)$\\均方根归一化};
+\node[step=73mm] (proj) at (119,0) {无偏置投影 $XW_{qg},XW_k,XW_v$\\按 8 个键值组拆分查询、门控、键和值};
+\draw[lead] (H)--(X);
+\draw[lead] (X)--(proj);
+\node[step=55mm] (qk) at (46,20) {查询 $Q_h^0$、键 $K_g^0$\\按头 RMSNorm 后做 RoPE};
+\node[step=30mm] (v) at (95,20) {值 $V_g$\\$T\times128$};
+\node[step=39mm,high] (B) at (136,20) {门控输入 $B_h$\\$G_h=\sigma(B_h)$};
+\draw[lead] (proj.south)--(119,10) -| (qk.north);
+\draw[lead] (95,10) -- (v.north);
+\fill[Ink] (95,10) circle (.85pt);
+\draw[signal] (136,5.5) -- (B.north);
+\node[step=55mm] (att) at (46,40) {点积除以 $\sqrt{128}$，加因果掩码\\沿键位置做 softmax，得 $A_h$};
+\node[step=30mm] (Y) at (95,40) {加权求和\\$Y_h=A_hV_g$};
+\node[step=39mm,high] (Yp) at (136,40) {\textbf{G1}\quad 门控相乘\\$Y'_h=Y_h\odot G_h$};
+\draw[lead] (qk)--(att);
+\draw[lead] (v)--(Y);
+\draw[lead] (att)--(Y);
+\draw[signal] (B)--(Yp);
+\draw[lead] (Y)--(Yp);
+\node[step=71mm] (out) at (110,60) {16 个头沿特征维拼接，投影至 2048 维\\$O=\concat(Y'_1,\ldots,Y'_{16})W_o$};
+\draw[lead] (Yp.south)--(136,54.5);
+\node[step=54mm] (z) at (38,60) {第一次残差连接\quad $Z=H+O$};
+\draw[lead] (out)--(z);
+\draw[lead] (5,5.5)--(5,60)--(z.west);
+\node[step=80mm] (ffn) at (51,79) {$\widetilde Z=\rms_2(Z)$，SwiGLU 前馈网络\\$F=\silu(\widetilde ZW_1)\odot(\widetilde ZW_2)$};
+\node[step=55mm] (last) at (128,79) {第二次残差连接\\$H_{\mathrm{out}}=Z+FW_3$};
+\draw[lead] (z.south)--(38,73.5);
+\draw[lead] (ffn)--(last);
+\draw[lead] (61,65.5)--(61,69.5) -| (128,73.5);
+\node[aside] at (95,69.5) {$Z$};
+\end{tikzpicture}}
+
+\newcommand{\improvedframework}{%
+\begin{tikzpicture}[flow]
+\node[anchor=west,font=\heiti\small] at (0,0) {一次前向计算的输入顺序};
+\draw[lead] (46,0)--(155,0);
+\node[step=60mm] (ps) at (30,11) {选择指令与三个候选段\\段内只统计正文词元};
+\node[step=32mm,high] (head) at (78,11) {\texttt{Question:}\\标题位置 $R_0$};
+\node[step=32mm,warm] (q) at (112,11) {问题正文\\位置 $R_q$};
+\node[step=25mm] at (142.5,11) {回答前缀};
+\node[step=155mm] (read) at (77.5,31) {读取各层 softmax 后、门控前的注意力矩阵 $A_{\ell,h}$\\列选同一候选段的正文位置 $P$，行分别取标题位置和问题正文位置};
+\draw[signal] (head.south)--(78,25.5);
+\draw[lead,draw=Brown] (q.south)--(112,25.5);
+\draw[lead] (ps.south)--(30,25.5);
+\node[step=72mm,high] (b) at (36,51) {读取问题正文之前\quad $b_P=D(P,R_0)$\\标题可读三个候选段，看不到问题正文};
+\node[step=72mm,warm] (d) at (119,51) {读取问题正文时\quad $d_P=D(P,R_q)$\\问题词元可读取三个候选段};
+\draw[signal] (36,36.5)--(b.north);
+\draw[lead,draw=Brown] (119,36.5)--(d.north);
+\node[step=91mm,high] (ratio) at (50,72) {按段校准\quad 比值 $\ln(d_P/b_P)$\\事后对照\quad 差值 $d_P-b_P$};
+\draw[signal] (b.south)--(36,66.5);
+\draw[lead,draw=Brown] (d.south)--(119,61.3) -| (79,66.5);
+\node[step=51mm] (chosen) at (129.5,72) {三段按同一规则评分\\取最高分对应的原段号};
+\draw[lead] (ratio)--(chosen);
+\end{tikzpicture}}
+
+
+\pgfplotsset{expaxis/.style={
+    width=0.98\linewidth,height=54mm,axis lines=left,
+    tick align=outside,tick label style={font=\footnotesize},label style={font=\small},
+    axis line style={Line},tick style={Line},ymajorgrids,grid style={Line!23,very thin},
+    legend style={draw=none,fill=none,font=\small,at={(0.5,1.03)},anchor=south,
+      legend columns=-1,column sep=12pt,inner sep=1pt},
+    mark size=1.35pt}}
+\newcommand{\layerplot}{%
+\begin{tikzpicture}
+\begin{axis}[expaxis,xmin=1,xmax=28,ymin=0,ymax=92,height=45mm,
+    xtick={1,4,8,12,16,20,24,28},ytick={0,20,40,60,80},
+    xlabel={解码层序号},ylabel={首词元权重（\%）}]
+\addplot[Ink,mark=*,line width=.92pt] table[x=layer,y=base]{\layerdata};
+\addplot[Brown,dashed,mark=square*,line width=.9pt] table[x=layer,y=head]{\layerdata};
+\addplot[Green,mark=triangle*,mark size=1.8pt,line width=.85pt] table[x=layer,y=elem]{\layerdata};
+\legend{无门控,逐头门控,逐元素门控}
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\heatmap}[3]{%
+\begin{scope}[shift={(#1,0)}]
+\node[font=\small] at (4,-1.35) {#2};
+\foreach \i in {1,...,8}{
+\node[font=\scriptsize] at (\i-.5,-.4){\i};
+\node[font=\scriptsize] at (-.45,\i-.5){\i};}
+\foreach \i/\j/\v in #3 {
+ \fill[fill=Ink!\v!white,draw=Line!38,thin] (\j-1,\i-1) rectangle (\j,\i);
+}
+\draw[Brown,thick] (0,0) rectangle (1,8);
+\end{scope}}
+\newcommand{\demoplot}{%
+\begin{tikzpicture}[x=4.15mm,y=-4.15mm]
+\heatmap{0}{无门控}{\heatBase}
+\heatmap{10.2}{逐头门控}{\heatHead}
+\heatmap{20.4}{逐元素门控}{\heatElem}
+\foreach \i in {0,...,79}{
+  \pgfmathsetmacro{\amount}{100-100*\i/79}
+  \fill[Ink!\amount!white] (30,0.1*\i) rectangle (30.8,0.1*\i+.11);
+}
+\draw[Line,thin] (30,0) rectangle (30.8,8);
+\foreach \i/\v in {0/1,4/0.5,8/0}{\node[anchor=west,font=\footnotesize] at (30.9,\i) {\v};}
+\end{tikzpicture}}
+\newcommand{\positionplot}{%
+\begin{tikzpicture}
+\begin{axis}[expaxis,ybar=2pt,bar width=9.1mm,height=59mm,
+    xmin=.4,xmax=3.6,ymin=0,ymax=65,ytick={0,10,20,30,40,50,60},
+    xtick={1,2,3},xticklabels={证据在首段,证据在中段,证据在末段},
+    ylabel={命中数（每组 60 题）},nodes near coords,
+    every node near coord/.append style={font=\small,text=Ink,inner sep=1.5pt},
+    legend image code/.code={\draw[##1] (0,-2pt) rectangle (11pt,5pt);}]
+\addplot[draw=Ink,fill=Ink] table[x=pos,y=base]{\positiondata};
+\addplot[draw=Brown,fill=Brown!52] table[x=pos,y=head]{\positiondata};
+\addplot[draw=Green,fill=Green!11,line width=.95pt] table[x=pos,y=elem]{\positiondata};
+\legend{无门控,逐头门控,逐元素门控}
+\end{axis}
+\end{tikzpicture}}
+
+% 位置配对差用相同的横轴，横坐标单位为百分点。
+\newcommand{\effectplot}{%
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\fontsize{10pt}{12pt}\selectfont]
+\foreach \panel/\header in {0/比值校准相对问题注意力,1/差值校准相对比值校准}{
+\begin{scope}[shift={(\panel*81,0)}]
+\node[font=\small\heiti,text=Ink] at (38,0) {\header};
+\draw[Line!55,dashed,line width=.6pt] (38,5)--(38,44);
+\foreach \x in {-20,-10,0,10,20}{
+ \draw[Line!65] ({38+1.25*\x},44)--++(0,1);
+ \node[font=\footnotesize,anchor=north] at ({38+1.25*\x},45) {$\x$};}
+\draw[Line!65] (13,44)--(72,44);
+\draw[Line!45,thin] (0,33.5)--(72,33.5);
+\foreach \idx/\lab in {0/首段,1/中段,2/末段,3/总体}{
+ \pgfmathtruncatemacro{\entry}{4*\panel+\idx}
+ \pgfplotstablegetelem{\entry}{estimate}\of{\effectdata}\let\est\pgfplotsretval
+ \pgfplotstablegetelem{\entry}{low}\of{\effectdata}\let\lo\pgfplotsretval
+ \pgfplotstablegetelem{\entry}{high}\of{\effectdata}\let\hi\pgfplotsretval
+ \pgfmathsetmacro{\rowy}{10.5+\idx*9.6}
+ \pgfmathsetmacro{\xx}{38+1.25*\est}
+ \ifnum\idx=3\def\shade{Ink}\else\ifdim\est pt<0pt\def\shade{Brown}\else\def\shade{Green}\fi\fi
+ \node[anchor=west,text=Ink] at (-1,\rowy){\lab};
+ \draw[\shade,line width=1pt,|-|] ({38+1.25*\lo},\rowy)--({38+1.25*\hi},\rowy);
+ \fill[\shade] (\xx,\rowy) circle (1mm);
+ \node[text=\shade,font=\footnotesize,fill=white,inner sep=.6pt] at (\xx,\rowy-3.3)
+  {\pgfmathprintnumber[fixed,precision=2,fixed zerofill,showpos]{\est}};
+}
+\end{scope}}
+\end{tikzpicture}}
+% 三次中每次都选对与至少改选一次是不同指标。两条线使用同一组模型与问题。
+\newcommand{\stabilityplot}{%
+\begin{tikzpicture}[x=1mm,y=-.9mm,font=\small]
+\fill[Ink] (32,-.8) rectangle (39,1.4);
+\node[anchor=west] at (40,.3) {三次均正确};
+\fill[Brown!45,draw=Brown] (85,-.8) rectangle (92,1.4);
+\node[anchor=west] at (93,.3) {至少一次改选其他段};
+\foreach \j in {0,45,90,135,180}{
+ \draw[Line!35] ({34+\j*.622},5)--({34+\j*.622},48);
+ \node[font=\footnotesize] at ({34+\j*.622},51){\j};}
+\foreach \idx/\labeltext in {0/直接选字母,1/问题正文注意力,2/比值校准,3/差值校准}{
+  \pgfplotstablegetelem{\idx}{three}\of{\stabilitydata}\let\hits\pgfplotsretval
+  \pgfplotstablegetelem{\idx}{changed}\of{\stabilitydata}\let\changes\pgfplotsretval
+  \pgfmathsetmacro{\yy}{10+\idx*10.8}
+  \node[anchor=east] at (32,\yy){\labeltext};
+  \fill[Ink] (34,\yy-3.5) rectangle ({34+\hits*.622},\yy-.35);
+  \fill[Brown!45,draw=Brown,line width=.4pt] (34,\yy+.35) rectangle ({34+\changes*.622},\yy+3.5);
+  \node[anchor=west,text=Ink,font=\footnotesize] at ({34+\hits*.622},\yy-1.9){\hits};
+  \node[anchor=west,text=Brown,font=\footnotesize] at ({34+\changes*.622},\yy+1.9){\changes};
+}
+\end{tikzpicture}}

@@ -8,6 +8,7 @@ __pycache__/
 .~lock.*#
 
 # XeLaTeX build files
+/report/*.local.*
 /report/*.aux
 /report/*.log
 /report/*.out
