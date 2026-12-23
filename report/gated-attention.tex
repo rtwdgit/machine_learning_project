@@ -9,6 +9,9 @@
 \setmonofont[Scale=0.9]{TeX Gyre Cursor}
 \urlstyle{same}
 \newcommand{\reporttitle}{门控注意力复现与多段落证据定位实验报告}
+% 在下方空括号内填写姓名和学号，留空时可打印后手写。
+\newcommand{\studentname}{}
+\newcommand{\studentid}{}
 \hypersetup{pdftitle={\reporttitle},pdfauthor={}}
 \ctexset{
  section={name={,},number=\arabic{section},format=\raggedright\heiti\zihao{3},
@@ -65,11 +68,14 @@ layer base head elem\\
 }\layerdata
 \begin{document}
 \pagestyle{plain}
-\begin{center}
+{\centering
 {\heiti\zihao{2}\reporttitle\par}
 \vspace{5pt}
+姓名\enspace\underline{\makebox[36mm][c]{\strut\studentname}}\qquad
+学号\enspace\underline{\makebox[48mm][c]{\strut\studentid}}\par
+\vspace{3pt}
 {\small GitHub 项目地址\quad\url{https://github.com/rtwdgit/machine_learning_project}\par}
-\end{center}
+}
 
 
 \section{问题背景与定义}
