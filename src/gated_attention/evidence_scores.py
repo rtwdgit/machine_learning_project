@@ -166,6 +166,47 @@ def lexical_rows(questions):
     return rows
 
 
+def position_effects(trials, repetitions, seed):
+    """同题、同模型、同排列配对，按证据所在位置区分纠错和新增错误。"""
+    comparisons = (("logit", "density"), ("density", "lift"), ("lift", "difference"))
+    observed = set()
+    questions = {}
+    models = set()
+    for t in trials:
+        q, m, p = t["id"], t["model"], int(t["gold_position"])
+        check(p in (1, 2, 3) and (q, m, p) not in observed, "正确位置重复或越界")
+        observed.add((q, m, p))
+        models.add(m)
+        check(questions.setdefault(q, t["title"]) == t["title"], "同题文章不一致")
+    check(trials and len(observed) == len(questions)*len(models)*3, "题目、模型或位置缺失")
+
+    # 一次抽取整篇文章，保留题内各模型和排列的配对。分母随抽中的文章变化。
+    articles, group = np.unique([t["title"] for t in trials], return_inverse=True)
+    draws = np.random.default_rng(seed).integers(len(articles), size=(repetitions, len(articles)))
+    positions = np.array([int(t["gold_position"]) for t in trials])
+    hits = {key: np.array([int(t[key+"_hit"]) for t in trials])
+            for key in ("logit", "density", "lift", "difference")}
+    check(all(np.isin(values, (0, 1)).all() for values in hits.values()), "命中标记")
+    result = []
+    for before, after in comparisons:
+        for p in (1, 2, 3, 0):
+            use = (positions == p) if p else np.ones(len(group), dtype=bool)
+            previous, current = hits[before][use], hits[after][use]
+            delta = current - previous
+            sizes = np.bincount(group[use])
+            totals = np.bincount(group[use], weights=delta)
+            boot = totals[draws].sum(axis=1) / sizes[draws].sum(axis=1)
+            lo, hi = np.quantile(boot, [0.025, 0.975])
+            result.append(dict(
+                before=before, after=after, gold_position=p or "all",
+                articles=len(articles), questions=len(questions), models=len(models),
+                trials=len(previous), before_hits=int(previous.sum()), after_hits=int(current.sum()),
+                corrected=int((delta == 1).sum()), lost=int((delta == -1).sum()),
+                net=int(delta.sum()), delta_pp=100*delta.mean(), low_pp=100*lo, high_pp=100*hi,
+            ))
+    return result
+
+
 def paired_rows(by_model, repetitions, seed):
     """同一重采样矩阵用于各项比较。每次抽取整篇文章，同题所有顺序保持配对。"""
     first = next(iter(by_model.values()))

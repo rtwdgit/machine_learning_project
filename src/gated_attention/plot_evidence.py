@@ -108,8 +108,44 @@ def _paired(output, summaries, pairs):
     fig.savefig(output / "paired.png")
 
 
-def plot_results(output, summaries, methods, pairs):
+def _position_effects(output, effects):
+    """用同一横轴展示两种校准的边际收益；区间均由整篇文章重采样。"""
+    fig = Figure(figsize=(12.4, 5.0))
+    axes = fig.subplots(1, 2, sharex=True)
+    fig.subplots_adjust(left=.085, right=.962, bottom=.23, top=.75, wspace=.22)
+    fig.suptitle("校准前后，哪些位置的命中率发生了变化？", y=.976, size=16, weight="bold")
+    contrasts = [("lift", "比值校准 − 问题注意力"), ("difference", "差值校准 − 比值校准")]
+    for ax, (method, title) in zip(axes, contrasts):
+        values = {str(r["gold_position"]): r for r in effects if r["after"] == method}
+        ax.set_title(title, pad=12, fontsize=13)
+        ax.axvline(0, color="#657589", lw=1, ls="--")
+        ax.axhline(.55, color="#DCE2E9", lw=.8)
+        for i, pos in enumerate(("all", "3", "2", "1")):
+            row = values[pos]
+            x, low, high = (row[k] for k in ("delta_pp", "low_pp", "high_pp"))
+            c = "#263951" if i == 0 else ("#007975" if x >= 0 else "#AE4A14")
+            ax.hlines(i, low, high, color=c, linewidth=1.8)
+            ax.vlines([low, high], i-.07, i+.07, color=c, linewidth=1.3)
+            ax.scatter(x, i, color=c, s=40, marker="D" if not i else "o", zorder=3)
+            ax.text(x, i+.15, f"{x:+.2f}", color=c, ha="center", va="bottom", size=10)
+        ax.set_xlim(-20, 28)
+        ax.set_xticks([-20, -10, 0, 10, 20])
+        ax.set_ylim(-.4, 3.68)
+        ax.set_yticks([3, 2, 1, 0], ["首段", "中段", "末段", "总体"])
+        ax.set_xlabel("命中率差（百分点）", labelpad=6)
+        ax.spines["left"].set_visible(False)
+        ax.spines["bottom"].set_color("#97A2AF")
+        ax.tick_params(length=0, pad=5)
+    total = next(r for r in effects if r["gold_position"] == "all")
+    note = (f'{total["articles"]} 篇文章，{total["questions"]} 道题，{total["models"]} 套模型。'
+            '点为同一输入上的命中率差，横线为按文章配对重采样得到的 95% 区间。')
+    fig.text(.5, .035, note, ha="center", fontsize=10)
+    fig.savefig(output / "position_effects.png")
+
+
+def plot_results(output, summaries, methods, pairs, effects):
     with mpl.rc_context(STYLE):
         _position(output, summaries)
         _methods(output, summaries, methods)
         _paired(output, summaries, pairs)
+        _position_effects(output, effects)

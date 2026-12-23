@@ -10,6 +10,7 @@ from gated_attention import MODELS, ROOT
 from gated_attention.evidence_data import write_csv
 from gated_attention.evidence_scores import (
     check, evaluate, lexical_rows, load_model, load_spec, method_rows, model_summary, paired_rows,
+    position_effects,
 )
 
 RUN_MODELS = list(MODELS)
@@ -56,15 +57,17 @@ def main():
         print(f"{model} 直接选段 {summary['hit']}/{summary['trials']}，三次全对 {summary['all_correct']}/{len(qs)}")
     methods.extend(lexical_rows(questions[args.models[0]]))
     paired = paired_rows(questions, BOOTSTRAP, SEED)
+    effects = position_effects(predictions, BOOTSTRAP, SEED)
     output = ROOT / args.output_dir
     write_csv(output / "predictions.csv", predictions)
     write_csv(output / "by_question.csv", [q for group in questions.values() for q in group])
     write_csv(output / "summary.csv", summaries)
     write_csv(output / "methods.csv", methods)
     write_csv(output / "paired.csv", paired)
+    write_csv(output / "position_effects.csv", effects)
     if DRAW and not args.no_plots:
         from gated_attention.plot_evidence import plot_results
-        plot_results(output, summaries, methods, paired)
+        plot_results(output, summaries, methods, paired, effects)
 
 
 if __name__ == "__main__":

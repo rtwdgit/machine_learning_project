@@ -12,7 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gated_attention import ROOT, MODELS
 from gated_attention.evidence_data import write_csv
-from gated_attention.evidence_scores import SCORES, evaluate, load_model, load_spec, paired_rows, pick, read_csv
+from gated_attention.evidence_scores import (
+    SCORES, evaluate, load_model, load_spec, paired_rows, pick, position_effects, read_csv,
+)
 
 
 SPEC = ROOT / "data/evidence"
@@ -89,6 +91,46 @@ class EvidenceTests(unittest.TestCase):
                       and r["versus_metric"] == "lift")
         self.assertEqual((result["questions"], result["equal"]), (2, 2))
         self.assertEqual((result["low_pp"], result["high_pp"]), (0., 0.))
+
+    def test_position_effects_reconcile_paired_totals(self):
+        trials = read_csv(RESULT / "predictions.csv")
+        effects = position_effects(trials, 10000, 20251213)
+        published = read_csv(RESULT / "position_effects.csv")
+        paired = {(r["versus_metric"], r["metric"]): r for r in read_csv(RESULT / "paired.csv")
+                  if r["model"] == "model_mean"}
+        self.assertEqual(len(effects), 12)
+        self.assertEqual(len(published), 12)
+        for row, saved in zip(effects, published):
+            for key in row:
+                if isinstance(row[key], float):
+                    self.assertAlmostEqual(row[key], float(saved[key]))
+                else:
+                    self.assertEqual(str(row[key]), saved[key])
+            self.assertEqual(row["net"], row["corrected"]-row["lost"])
+            self.assertEqual(row["net"], row["after_hits"]-row["before_hits"])
+            if row["gold_position"] == "all":
+                self.assertEqual(row["trials"], 540)
+                other = paired[row["before"], row["after"]]
+                for key in ("delta_pp", "low_pp", "high_pp"):
+                    self.assertAlmostEqual(row[key], float(other[key]))
+            else:
+                self.assertEqual(row["trials"], 180)
+        changes = [(r["corrected"], r["lost"]) for r in effects if r["after"] == "lift"]
+        self.assertEqual(changes, [(14, 0), (31, 0), (0, 17), (45, 17)])
+
+    def test_position_effects_validate_design(self):
+        # 同一文章内两题的效果抵消，按文章重采样应始终得到零。
+        rows = [dict(id=i, title=i//2, model="m", gold_position=p, logit_hit=0,
+                     density_hit=i%2, lift_hit=1-i%2, difference_hit=0)
+                for i in range(4) for p in (1, 2, 3)]
+        a = position_effects(rows, 200, 7)
+        self.assertEqual(a, position_effects(rows[::-1], 200, 7))
+        for r in a:
+            if r["after"] == "lift":
+                self.assertEqual((r["low_pp"], r["high_pp"]), (0., 0.))
+        for invalid in (rows[:-1], rows+[rows[0]], [dict(rows[0], lift_hit=2)]+rows[1:]):
+            with self.assertRaises(ValueError):
+                position_effects(invalid, 100, 7)
 
     def test_reject_corrupted_input(self):
         # 仅读取已发布的前九行，负例放在临时目录中，不覆盖任何实验文件。
