@@ -1,6 +1,6 @@
 # 门控注意力与多段落证据定位
 
-[研究汇报 · PDF](report/gated-attention.pdf)　[可编辑版 · Word](report/gated-attention.docx)　[实验设计](docs/protocol.md)　[复现指南](reproducibility/workflow.md)　[GitHub 仓库](https://github.com/rtwdgit/machine_learning_project)
+[实验报告 · PDF](report/gated-attention.pdf)　[LaTeX 源码](report/gated-attention.tex)　[实验设计](docs/protocol.md)　[复现指南](reproducibility/workflow.md)　[GitHub 仓库](https://github.com/rtwdgit/machine_learning_project)
 
 **当语言模型减少对开头的关注，它会更容易找到答案所在的段落吗？** 本项目复现 Qiu 等人在 [NeurIPS 2025 论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/904e89bb4e632e75fb47f093b620b257-Abstract-Conference.html)中观察到的首词元注意力变化，再用一组换序实验检验它与选段表现的关系。
 
@@ -62,5 +62,5 @@ python scripts/build_viewer.py
 | [data/evidence/](data/evidence/) | 固定的 60 道题、筛选记录与候选段特征 |
 | [results/attention/](results/attention/) · [results/evidence/](results/evidence/) | 注意力数组、逐次分数、汇总表、热图及对照图 |
 | [docs/](docs/) | [论文与作者实现](docs/paper.md)、[相关研究](docs/related-work.md)、[实验约定](docs/protocol.md) |
-| [report/](report/) | 可打印 PDF 与含可编辑公式的 Word 汇报 |
+| [report/](report/) | 课程实验报告与独立的 LaTeX 源文件。在该目录下运行两次 `xelatex gated-attention.tex` 即可重新生成 PDF |
 | [reproducibility/](reproducibility/) · [skills/](skills/) | [Agent 对话记录](reproducibility/agent-conversation.md)、[实验工作流](reproducibility/workflow.md)、[项目专属核验技能](skills/gated-evidence-check/SKILL.md) |
