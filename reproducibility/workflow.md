@@ -18,7 +18,7 @@ python -m unittest discover -s tests -v
 python scripts/summarize_evidence.py --output-dir .cache/recheck
 ```
 
-将 `.cache/recheck/` 中的 `summary.csv`、`methods.csv`、`by_question.csv`、`predictions.csv` 和 `paired.csv` 与[发布版](../results/evidence/)逐项比较。图表可能因系统字体而有所差别。仅核查数据时可追加 `--no-plots`。
+将 `.cache/recheck/` 中的 `summary.csv`、`methods.csv`、`by_question.csv`、`predictions.csv`、`paired.csv` 和 `position_effects.csv` 与[发布版](../results/evidence/)逐项比较。图表可能因系统字体而有所差别。仅核查数据时可追加 `--no-plots`。
 
 - **首词注意力。** 对每段第 2 至第 64 个位置分给首词元的权重取平均，再按层及段落等权平均。无门控、逐头门控和逐元素门控应分别得到 53.06%、13.53% 和 7.94%。首行只能看自身，包含首行时须与另一列结果比较。
 - **证据定位。** 每套模型包含 540 个候选分数，对应 180 次选择。按文章内原段号核对预测。三套模型直接选段分别命中 111、121、121 次。注意力首列的变化与证据选对率分别统计。
@@ -66,3 +66,26 @@ python scripts/summarize_evidence.py --models baseline --samples 1 2 --result-di
 ```
 
 更换题库筛选参数时，在 [build_questions.py](../scripts/build_questions.py) 中设定新参数，另存题单和结果。先复核问题是否指代明确、干扰段能否独立回答、答案是否与原文一致，记录替换理由。修改提示或编码后须重新生成题单及候选特征，确保分数与输入指纹对应。发布版测试中的固定样本数与检查值仅适用于原始题单。
+
+## 编译实验报告
+
+[主文件](../report/gated-attention.tex)加载[图形定义](../report/figures.tex)和[实验数据](../report/experiment-data.tex)。三份文件放在同一目录即可用完整的 TeX Live 编译。图 1 和图 5 用 TikZ 绘制，其余图形和实验表格的读数来自首词元数组、在题单上保存的原始分数及汇总表。
+
+从仓库根目录执行以下命令。默认检查现有绘图和表格数据，不下载权重。
+
+```shell
+python scripts/export_report_data.py --check
+cd report
+xelatex -halt-on-error gated-attention.tex
+xelatex -halt-on-error gated-attention.tex
+```
+
+更改实验结果后，在仓库根目录执行 `python scripts/export_report_data.py` 重新导出，再编译。脚本按原题单的三模型、60 题和第 4 题检查数据。若换题，正文中的数值、文字分析及示例也需要随新的实验修改。
+
+公开版默认保留空白姓名和学号栏。在本机单独编译署名版时，可将下列三行写入同目录的 `student.local.tex`，在空括号内填写个人信息。直接运行两次 `xelatex student.local.tex`，得到 `student.local.pdf`。这两个文件均已由 Git 排除。
+
+```tex
+\newcommand{\studentname}{}
+\newcommand{\studentid}{}
+\input{gated-attention.tex}
+```
