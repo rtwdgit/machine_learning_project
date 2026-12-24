@@ -39,6 +39,16 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(len({f["tokens"] for f in inputs}), 1)
             self.assertTrue(all(25 <= int(f["span_tokens"]) <= 128 for f in inputs))
 
+    def test_reviewed_distractor_overlap(self):
+        """核对最终题单的 120 个干扰段，区分初筛与人工复核后的词面条件。"""
+        revised = {i for i, e in enumerate(self.entries, 1) if "review" in e}
+        self.assertEqual(revised, {12, 17, 20, 23, 36, 51, 54, 57})
+        overlaps = {(i, n): int(self.features[i, n]["overlap"])
+                    for i, entry in enumerate(self.entries, 1)
+                    for n in entry["paragraphs"] if n != entry["gold"]}
+        self.assertEqual(len(overlaps), 120)
+        self.assertEqual({k: n for k, n in overlaps.items() if n < 1}, {(12, 5): 0})
+
     def test_alignment_removes_constant_label_preference(self):
         # 模拟固定偏爱字母 A，但正确段在每个位置都额外获得 1 分。
         # 单次只能对一次。按原段编号平均后，三个候选的字母偏好恰好抵消。
