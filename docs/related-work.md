@@ -33,7 +33,7 @@
 
 ### [Why do LLMs attend to the first token?](https://openreview.net/pdf?id=tu4dFUsW5z#page=10)
 
-**Barbero 等，COLM 2025，表 3、第 6 节。** 推理时删去序列起始标记后，Gemma 7B 的 HellaSwag 得分从 80.61 降至 27.35，长度为 4096 词元的 RULER 得分从 82.57 降至 0。作者认为首位汇聚可能限制词元之间过度混合。删除起始标记也改变了输入分布，结果不能直接外推到训练时引入门控的模型。本项目比较权重时保持输入一致。
+**Barbero 等，COLM 2025，表 3、第 6 节。** [作者公开版第 10 页](https://arxiv.org/pdf/2504.02732#page=10)也给出了同一组数据。 推理时删去序列起始标记后，Gemma 7B 的 HellaSwag 得分从 80.61 降至 27.35，长度为 4096 词元的 RULER 得分从 82.57 降至 0。作者认为首位汇聚可能限制词元之间过度混合。删除起始标记也改变了输入分布，结果不能直接外推到训练时引入门控的模型。本项目比较权重时保持输入一致。
 
 ### [Do New Attention Mechanisms Actually Fix Attention Sinks at Million-Token Context?](https://arxiv.org/html/2609.08574v1)
 
